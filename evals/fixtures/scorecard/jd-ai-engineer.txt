@@ -1,0 +1,27 @@
+AI Engineer
+Northwind Labs | Pune, India (Hybrid)
+
+About the Role
+Northwind Labs builds document-automation products for insurance companies. We are hiring a mid-level AI Engineer to design, ship and maintain LLM-powered features used by claims teams every day.
+
+What You Will Do
+- Build retrieval-augmented generation (RAG) pipelines over policy and claims documents
+- Design prompts, tools and agent workflows, and measure their quality with automated evaluations
+- Expose AI features to product teams through well-documented Python APIs
+- Monitor cost, latency and output quality in production
+
+What You Must Have
+- 3+ years of software engineering experience
+- Strong Python
+- Hands-on experience with LLM APIs and prompt engineering
+- Experience with RAG and vector databases (Pinecone, pgvector or similar)
+- REST API development (FastAPI preferred)
+- SQL
+
+Good to Have
+- Experience fine-tuning open-source models
+- Azure
+- Kubernetes
+- Insurance domain knowledge
+
+Level: Mid

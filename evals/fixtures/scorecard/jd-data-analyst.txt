@@ -1,0 +1,23 @@
+Junior Data Analyst - Retail Insights
+GreenBasket Stores | Manchester, UK
+
+GreenBasket runs 140 grocery stores. The Retail Insights team turns sales and footfall data into decisions for store managers. This is an entry-level role; training is provided.
+
+Day to day you will
+- Prepare weekly sales dashboards for store managers
+- Clean and check data coming from tills and loyalty cards
+- Answer ad-hoc questions from the merchandising team
+- Present findings in plain language to non-technical colleagues
+
+Essential
+- SQL basics (joins, grouping, filtering)
+- Excel, including pivot tables
+- A data visualisation tool such as Power BI or Tableau
+- Clear communication
+
+Desirable
+- Python
+- Retail experience
+- Basic statistics
+
+Experience: 0-1 years. Graduates are welcome to apply.

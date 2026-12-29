@@ -1232,14 +1232,21 @@ evals/
 │   ├── reportAgent.cases.js      (11)
 │   └── orchestrator.cases.js     (10 decision cases + 1 memory case)
 ├── fixtures/               # JD, resumes, answer transcripts, golden reference question bank
+├── scorecard/              # "how good is each agent?" — 0-100 scores (see Agent scorecard)
+│   ├── run.js
+│   ├── scenarios.js        # 3 role/resume pairs + answer key
+│   ├── reference-scores.json   # reference score for each of the 9 candidate answers
+│   └── SCORING_SHEET.md    # blind sheet for a person to score those answers
 └── results/
     ├── results.json        # machine-readable results of the latest run (committed sample)
-    └── report.md           # human-readable evaluation report of the latest run
+    ├── report.md           # human-readable evaluation report of the latest run
+    └── scorecard.md        # score, verdict and reasons per agent (+ scorecard.json)
 ```
 
 ```bash
 cd backend
 npm run eval            # full suite incl. LLM judge, compared against evals/baseline.json
+npm run eval:scorecard  # 0-100 score per agent, with reasons
 npm run eval:quick      # skip LLM-judge assertions (faster, cheaper)
 npm run eval:baseline   # run the full suite and save it as the new baseline
 node ../evals/runner.js --only orchestrator --concurrency 2   # one agent, custom parallelism
@@ -1267,6 +1274,22 @@ Workflow: make a change → `npm run eval` → if both gates pass and the result
 | orchestrator | vague → follow-up, strong → advance, no 2nd follow-up, closing → advance, no early stop at Q2, evasive → follow-up, follow-up answer judged against the follow-up asked, weak history → no positive verdict, contradiction acted on; memory compaction | rubric `followup_question` |
 
 See [`evals/rubric.md`](evals/rubric.md) for the rubric anchors and the judge-bias mitigations (position swap, verbosity instruction, evidence-before-score, reference anchoring).
+
+### Agent scorecard
+
+The test suite above answers *"does it still work?"* (pass/fail). The scorecard answers *"how good is each agent, and why?"* It runs the agents on three different role/resume pairs: a senior payments engineer (strong match), a .NET developer applying for an AI engineer role (skills mismatch) and a graduate applying for a junior data analyst role.
+
+| Agent | How the score is calculated | Score | Target |
+|---|---|---|---|
+| parseAgent | Average of 12 checks per scenario against the answer key, including skills missed and skills the document does not state | 99 | 90 |
+| questionAgent | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 94 | 80 |
+| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference | 83 | 80 |
+
+[`evals/results/scorecard.md`](evals/results/scorecard.md) gives the verdict, the reasons and the evidence behind every number. The report agent and orchestrator make judgement calls without a single correct answer, so they are covered by behaviour tests and the LLM judge instead.
+
+**What it found:** the first answerAgent run scored 75. Only 4 of 9 answers got the right flags, because the prompt listed the flags without defining them. After adding a flag guide to `answerAgent/system.md` it scored 83, with 7 of 9 correct.
+
+**Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide was checked on the same answers that exposed the problem; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
 
 ### Interpreting results
 

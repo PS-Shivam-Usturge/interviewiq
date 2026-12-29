@@ -1,0 +1,25 @@
+CURRICULUM VITAE
+
+Name: Rohan Kulkarni
+Pune, India | rohan.k@example.com
+
+PROFILE
+Full stack developer with 5 years of experience building line-of-business web applications on the Microsoft stack. Interested in moving towards AI engineering.
+
+WORK HISTORY
+
+Full Stack Developer, Meridian Insurance Services, Pune (2021 - Present)
+- Develop claims-processing screens in Angular backed by ASP.NET Core Web APIs
+- Cut the monthly claims report from 40 minutes to 6 minutes by rewriting SQL Server stored procedures
+- Set up build and release pipelines in Azure DevOps
+- Built a small proof of concept that summarises claim notes using the Azure OpenAI API (internal demo, not in production)
+
+Software Developer, BrightPath Solutions, Pune (2019 - 2021)
+- Maintained a .NET Framework 4.7 inventory application written in C#
+- Migrated 12 screens from Web Forms to Angular
+
+EDUCATION
+B.E. Computer Engineering, Savitribai Phule Pune University (2019)
+
+TECHNICAL SKILLS
+C#, .NET Framework, ASP.NET Core, Angular, TypeScript, SQL Server, Entity Framework, Azure DevOps, Git

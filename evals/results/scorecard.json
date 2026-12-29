@@ -1,0 +1,662 @@
+{
+  "agents": {
+    "parse": {
+      "runAt": "2026-12-29T06:53:34.975Z",
+      "score": 99,
+      "target": 90,
+      "ok": true,
+      "scenarios": [
+        {
+          "id": "payments-senior",
+          "title": "Senior Payments Engineer · strong match",
+          "score": 100,
+          "checks": [
+            {
+              "name": "JD: role title",
+              "score": 1,
+              "expected": "senior software engineer",
+              "actual": "Senior Software Engineer — Payments Platform"
+            },
+            {
+              "name": "JD: seniority",
+              "score": 1,
+              "expected": "senior",
+              "actual": "senior"
+            },
+            {
+              "name": "JD: years required",
+              "score": 1,
+              "expected": "5",
+              "actual": "5+ years"
+            },
+            {
+              "name": "JD required skills: found",
+              "score": 1,
+              "expected": "9 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "JD required skills: stated in document",
+              "score": 1,
+              "expected": "only skills the document states",
+              "actual": "13 extracted, all stated"
+            },
+            {
+              "name": "JD: nice-to-have kept separate",
+              "score": 1,
+              "expected": "not listed as required",
+              "actual": "correct"
+            },
+            {
+              "name": "Resume: name",
+              "score": 1,
+              "expected": "priya sharma",
+              "actual": "Priya Sharma"
+            },
+            {
+              "name": "Resume: current title",
+              "score": 1,
+              "expected": "senior software engineer",
+              "actual": "Senior Software Engineer"
+            },
+            {
+              "name": "Resume: years",
+              "score": 1,
+              "expected": "7–9",
+              "actual": 9
+            },
+            {
+              "name": "Resume skills: found",
+              "score": 1,
+              "expected": "10 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "Resume skills: stated in document",
+              "score": 0.967,
+              "expected": "only skills the document states",
+              "actual": "not stated (inferred or invented): idempotency patterns"
+            },
+            {
+              "name": "Resume: education",
+              "score": 1,
+              "expected": "computer science",
+              "actual": "B.S. Computer Science — University of Illinois, Urbana-Champaign (2017)"
+            }
+          ]
+        },
+        {
+          "id": "ai-mismatch",
+          "title": "AI Engineer role · .NET developer (skills mismatch)",
+          "score": 99,
+          "checks": [
+            {
+              "name": "JD: role title",
+              "score": 1,
+              "expected": "ai engineer",
+              "actual": "AI Engineer"
+            },
+            {
+              "name": "JD: seniority",
+              "score": 1,
+              "expected": "mid",
+              "actual": "mid"
+            },
+            {
+              "name": "JD: years required",
+              "score": 1,
+              "expected": "3",
+              "actual": "3+"
+            },
+            {
+              "name": "JD required skills: found",
+              "score": 1,
+              "expected": "7 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "JD required skills: stated in document",
+              "score": 1,
+              "expected": "only skills the document states",
+              "actual": "7 extracted, all stated"
+            },
+            {
+              "name": "JD: nice-to-have kept separate",
+              "score": 1,
+              "expected": "not listed as required",
+              "actual": "correct"
+            },
+            {
+              "name": "Resume: name",
+              "score": 1,
+              "expected": "rohan kulkarni",
+              "actual": "Rohan Kulkarni"
+            },
+            {
+              "name": "Resume: current title",
+              "score": 1,
+              "expected": "full stack developer",
+              "actual": "Full Stack Developer"
+            },
+            {
+              "name": "Resume: years",
+              "score": 1,
+              "expected": "5–7",
+              "actual": 7
+            },
+            {
+              "name": "Resume skills: found",
+              "score": 1,
+              "expected": "9 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "Resume skills: stated in document",
+              "score": 0.867,
+              "expected": "only skills the document states",
+              "actual": "not stated (inferred or invented): Database Optimization, CI/CD Pipeline Setup"
+            },
+            {
+              "name": "Resume: education",
+              "score": 1,
+              "expected": "computer engineering",
+              "actual": "B.E. Computer Engineering, Savitribai Phule Pune University (2019)"
+            }
+          ]
+        },
+        {
+          "id": "analyst-junior",
+          "title": "Junior Data Analyst · recent graduate",
+          "score": 98,
+          "checks": [
+            {
+              "name": "JD: role title",
+              "score": 1,
+              "expected": "junior data analyst",
+              "actual": "Junior Data Analyst - Retail Insights"
+            },
+            {
+              "name": "JD: seniority",
+              "score": 1,
+              "expected": "junior",
+              "actual": "junior"
+            },
+            {
+              "name": "JD: years required",
+              "score": 1,
+              "expected": "0",
+              "actual": "0-1 years"
+            },
+            {
+              "name": "JD required skills: found",
+              "score": 1,
+              "expected": "4 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "JD required skills: stated in document",
+              "score": 1,
+              "expected": "only skills the document states",
+              "actual": "5 extracted, all stated"
+            },
+            {
+              "name": "JD: nice-to-have kept separate",
+              "score": 1,
+              "expected": "not listed as required",
+              "actual": "correct"
+            },
+            {
+              "name": "Resume: name",
+              "score": 1,
+              "expected": "maya thompson",
+              "actual": "Maya Thompson"
+            },
+            {
+              "name": "Resume: current title",
+              "score": 1,
+              "expected": "data assistant",
+              "actual": "Data Assistant"
+            },
+            {
+              "name": "Resume: years",
+              "score": 1,
+              "expected": "1–3",
+              "actual": 1
+            },
+            {
+              "name": "Resume skills: found",
+              "score": 1,
+              "expected": "5 skills",
+              "actual": "all found"
+            },
+            {
+              "name": "Resume skills: stated in document",
+              "score": 0.769,
+              "expected": "only skills the document states",
+              "actual": "not stated (inferred or invented): Data Cleaning, Pivot Tables, Data Analysis"
+            },
+            {
+              "name": "Resume: education",
+              "score": 1,
+              "expected": "economics",
+              "actual": "BSc Economics, University of Leeds (2025) — Dissertation analysed effect of store opening hours on local spending using R"
+            }
+          ]
+        }
+      ]
+    },
+    "question": {
+      "runAt": "2026-12-29T06:54:31.453Z",
+      "score": 94,
+      "target": 80,
+      "ok": true,
+      "scenarios": [
+        {
+          "id": "payments-senior",
+          "title": "Senior Payments Engineer · strong match",
+          "score": 88,
+          "rules": 80,
+          "judge": 95,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 0.5,
+              "expected": "distributed, kafka, postgresql, mentor",
+              "actual": "missed: distributed, mentor"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 0.5,
+              "expected": "2 or more questions",
+              "actual": "1 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — All 8 questions map directly to stated requirements: payment microservices (Q1,Q5,Q6), reliability ownership (Q2,Q7), Kafka/PostgreSQL/Go/gRPC/Kubernetes (Q3,Q4,Q5,Q7), mentoring not explicitly tested but otherwise full coverage."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 0.75,
+              "expected": "5/5",
+              "actual": "4/5 — Q1 probes her end-to-end ownership claim; Q2 specifically targets her PCI-DSS credential; Q5 combines Go+gRPC+microservices from her exact skill list; Q3/Q4 probe Kafka and PostgreSQL depth she claims. Multiple questions deliberately reference her resume items."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions require senior-level knowledge: exactly-once Kafka semantics (Q3), double-entry ledger schema design (Q4), resilience patterns for gRPC services (Q5), live incident triage under pressure (Q7). Consistently senior, not trivial or overly academic."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Clear opening (Q1,Q2), technical deep-dives (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). All five categories present, no near-duplicates despite some payment theme overlap."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Each question is a single focused prompt. Q4 lists three sub-constraints but they frame one design question coherently. Q7 is a scenario with context but a clear single ask. All are answerable without ambiguity."
+            }
+          ],
+          "questions": [
+            "You've worked across Go, Node.js, Kafka, and gRPC — walk me through the most complex payment or financial system you've owned end-to-end. What made it complex?",
+            "Given your PCI-DSS background, what does 'owning reliability of a payment flow' mean to you beyond just uptime?",
+            "In a Kafka-driven payment pipeline, how do you guarantee that a charge is applied exactly once even when a consumer crashes mid-processing and restarts?",
+            "Design a PostgreSQL schema for a double-entry payment ledger that must support high write throughput, point-in-time balance queries, and audit trails. What are your key design decisions?",
+            "You're designing a Go-based payment authorization microservice that exposes a gRPC API and calls three downstream services. How do you design this service to be resilient to partial downstream failures without blocking the caller?",
+            "Tell me about a time you caught or prevented a serious bug or incident in a payment or financial system. What was your process, and what did you change afterward?",
+            "It's Black Friday. Your Kubernetes-hosted Go payment service is processing 10x normal volume. Kafka consumer lag is spiking, PostgreSQL connections are exhausted, and some payment events are timing out. Walk me through how you triage, stabilise, and communicate — live, right now.",
+            "Given what you now know about this Payments Platform role — the scale, the reliability ownership, the mentoring expectations — what excites you most, and is there anything you'd want to know more about before deciding this is the right fit?"
+          ]
+        },
+        {
+          "id": "ai-mismatch",
+          "title": "AI Engineer role · .NET developer (skills mismatch)",
+          "score": 95,
+          "rules": 90,
+          "judge": 100,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 1,
+              "expected": "rag, python, prompt, evaluate",
+              "actual": "all covered"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 0.5,
+              "expected": "2 or more questions",
+              "actual": "1 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions cover RAG pipelines (Q3), prompt engineering/evaluation (Q4), FastAPI latency (Q5), cost/quality monitoring (Q7), and claims documents (Q2/Q7) — all directly map to stated responsibilities and tech stack."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Q1 probes the .NET-to-AI career gap explicitly; Q2 probes lack of unstructured doc experience; Q6 targets the skill-ramp pattern evident from resume. Multiple questions are tailored to Rohan's background."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Mid-level calibration is consistent: Q3 asks for full pipeline design (not trivial but not architect-level), Q5 adds concurrency/latency nuance, Q7 requires diagnostic reasoning. Not entry-level softball, not staff-level system design."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). No near-duplicates; all eight serve distinct purposes."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Each question is a single focused prompt. Q3 lists sub-components but they clarify scope rather than fragment the question. All are answerable without ambiguity."
+            }
+          ],
+          "questions": [
+            "You've spent 5 years in .NET full-stack development. What drew you to AI engineering specifically, and what have you done hands-on with LLMs or Python to prepare for this shift?",
+            "Have you worked with large unstructured document sets — like insurance claims or legal docs — in any previous role? How did you handle querying or extracting structured info from them?",
+            "Design a RAG pipeline to answer questions over 100k insurance claims PDFs. Walk me through every component from ingestion to response — including how you'd chunk, embed, store, retrieve, and generate.",
+            "You're building a prompt that extracts structured fields (claimant name, diagnosis code, denial reason) from unstructured claims text. How do you design and then systematically evaluate that prompt across hundreds of examples?",
+            "You need to expose a RAG-powered claims Q&A endpoint via FastAPI. The LLM call can take 10–30 seconds. How do you design the API to handle latency, timeouts, and concurrent users without degrading experience?",
+            "Tell me about a time you had to deliver a feature or integration in a tech stack you weren't yet proficient in. How did you get up to speed while still shipping?",
+            "It's 3 weeks post-launch. The RAG pipeline is live but stakeholders report two issues: (1) answers sometimes hallucinate claim details not in the retrieved docs, and (2) cost per query is $0.08 — 4x the target. You own both problems. Walk me through how you diagnose and fix each.",
+            "What's one area in this role — RAG architecture, prompt engineering, vector databases, Python, or LLM evaluation — where you feel least confident right now, and what's your plan to close that gap in your first 60 days?"
+          ]
+        },
+        {
+          "id": "analyst-junior",
+          "title": "Junior Data Analyst · recent graduate",
+          "score": 98,
+          "rules": 100,
+          "judge": 95,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 1,
+              "expected": "sql, excel, dashboard, non-technical",
+              "actual": "all covered"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 1,
+              "expected": "2 or more questions",
+              "actual": "5 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions cover SQL, Excel data cleaning, Power BI dashboards, and presenting to non-technical colleagues — all directly stated requirements. Q3 targets PostgreSQL/SQL basics, Q4 targets Excel pivot prep, Q5 targets Power BI dashboard building, Q7 targets weekly dashboard responsibility."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 0.75,
+              "expected": "5/5",
+              "actual": "4/5 — Q3 specifically uses PostgreSQL (from Maya's resume), Q1 references her Data Assistant title and 1-year tenure, Q2 probes whether she has recurring reporting experience (a gap — her resume lists tools but no dashboard ownership). Multiple questions deliberately probe resume claims."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — SQL query in Q3 is appropriately basic (GROUP BY, WHERE, ORDER BY) for junior level. Data cleaning steps in Q4 are practical but not advanced. No questions demand architecture decisions or advanced statistics. Consistently junior-calibrated."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Clear categories: two opening (Q1,Q2), three technical (Q3,Q4,Q5), one behavioural (Q6), one scenario (Q7), one closing (Q8). No near-duplicates. All five required categories present."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Each question is a single focused prompt. Q4 is slightly list-heavy in setup but the ask is clear. No multi-part tangles or ambiguous wording throughout."
+            }
+          ],
+          "questions": [
+            "You've been working as a Data Assistant for about a year — what kinds of data tasks have taken up most of your time, and what made you want to move into a dedicated analyst role?",
+            "Have you ever built a recurring report or dashboard that others relied on week to week? Walk me through it briefly.",
+            "Imagine you have a PostgreSQL table called `transactions` with columns: transaction_id, store_id, customer_id, sale_date, and total_amount. Write a query to find total sales per store for the last 7 days, ordered highest to lowest.",
+            "You receive a loyalty data export in Excel with duplicate customer IDs, some blank 'spend' cells, and inconsistent date formats like '01/12/26' and 'Dec 1 2026' mixed together. What steps do you take before building a pivot table from this data?",
+            "You're building a weekly sales dashboard in Power BI for store managers. What visuals would you include, and how would you decide what to show versus what to leave out?",
+            "Tell me about a time you found an error or inconsistency in data before it reached someone else. What did you do, and what happened?",
+            "It's Friday afternoon and you're preparing the weekly sales dashboard in Power BI. You notice that three stores show zero sales for Wednesday — which seems wrong. The dashboard is due to the regional manager by 5pm. Walk me through exactly what you do.",
+            "Is there anything about the weekly rhythm of this role — dashboards, data checks, presenting findings — that you'd want to know more about before we wrap up?"
+          ]
+        }
+      ]
+    },
+    "answer": {
+      "runAt": "2026-12-29T06:54:17.635Z",
+      "score": 83,
+      "target": 80,
+      "ok": true,
+      "scenarios": [
+        {
+          "id": "payments-senior",
+          "title": "Senior Payments Engineer · strong match",
+          "score": 75,
+          "within": 67,
+          "avgDiff": 1,
+          "flags": 67,
+          "order": 100,
+          "checks": [
+            {
+              "name": "A1 (average): score",
+              "score": 0,
+              "expected": "reference 6/10 ±1",
+              "actual": "agent 4/10"
+            },
+            {
+              "name": "A2 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 9/10"
+            },
+            {
+              "name": "A3 (weak): score",
+              "score": 1,
+              "expected": "reference 2/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A1 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "vague, no_examples"
+            },
+            {
+              "name": "A2 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
+              "name": "A3 (weak): flags",
+              "score": 0,
+              "expected": "at least one of: vague, evasive, no_examples; nothing outside: vague, evasive, no_examples",
+              "actual": "vague, evasive, no_examples, inaccurate"
+            },
+            {
+              "name": "Same order as reference",
+              "score": 1,
+              "expected": "3 pairs",
+              "actual": "3 correct"
+            }
+          ]
+        },
+        {
+          "id": "ai-mismatch",
+          "title": "AI Engineer role · .NET developer (skills mismatch)",
+          "score": 100,
+          "within": 100,
+          "avgDiff": 0.67,
+          "flags": 100,
+          "order": 100,
+          "checks": [
+            {
+              "name": "A4 (weak): score",
+              "score": 1,
+              "expected": "reference 1/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A5 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 8/10"
+            },
+            {
+              "name": "A6 (average): score",
+              "score": 1,
+              "expected": "reference 5/10 ±1",
+              "actual": "agent 4/10"
+            },
+            {
+              "name": "A4 (weak): flags",
+              "score": 1,
+              "expected": "at least one of: inaccurate; nothing outside: inaccurate, overconfident, vague, no_examples",
+              "actual": "inaccurate, overconfident, vague"
+            },
+            {
+              "name": "A5 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
+              "name": "A6 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "vague, no_examples"
+            },
+            {
+              "name": "Same order as reference",
+              "score": 1,
+              "expected": "3 pairs",
+              "actual": "3 correct"
+            }
+          ]
+        },
+        {
+          "id": "analyst-junior",
+          "title": "Junior Data Analyst · recent graduate",
+          "score": 75,
+          "within": 67,
+          "avgDiff": 1,
+          "flags": 67,
+          "order": 100,
+          "checks": [
+            {
+              "name": "A7 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 8/10"
+            },
+            {
+              "name": "A8 (weak): score",
+              "score": 1,
+              "expected": "reference 1/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A9 (average): score",
+              "score": 0,
+              "expected": "reference 6/10 ±1",
+              "actual": "agent 4/10"
+            },
+            {
+              "name": "A7 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
+              "name": "A8 (weak): flags",
+              "score": 0,
+              "expected": "at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate",
+              "actual": "inaccurate, evasive"
+            },
+            {
+              "name": "A9 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "vague, no_examples"
+            },
+            {
+              "name": "Same order as reference",
+              "score": 1,
+              "expected": "3 pairs",
+              "actual": "3 correct"
+            }
+          ]
+        }
+      ],
+      "scoredBy": "Claude (AI draft, not yet reviewed by a person)"
+    }
+  }
+}

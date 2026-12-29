@@ -11,6 +11,7 @@
     "eval": "node ../evals/runner.js",
     "eval:quick": "node ../evals/runner.js --no-judge",
     "eval:baseline": "node ../evals/runner.js --save-baseline",
+    "eval:scorecard": "node ../evals/scorecard/run.js",
     "a2a:demo": "node a2a/demoClient.js"
   },
   "dependencies": {

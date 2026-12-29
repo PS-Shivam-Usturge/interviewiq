@@ -1,0 +1,22 @@
+Maya Thompson
+Manchester | maya.t@example.com
+
+About me
+Recent economics graduate with 1 year of experience as a data assistant. I enjoy finding the story behind the numbers.
+
+Experience
+
+Data Assistant - CityCare Charity, Manchester (2025 - 2026)
+- Built an Excel pivot-table report on donations that the fundraising team used every week
+- Wrote SQL queries to pull donor lists from a PostgreSQL database
+- Found and removed 1,800 duplicate donor records
+
+Sales Assistant (part-time) - Corner Books, Leeds (2022 - 2024)
+- Served customers and helped with the monthly stock count
+
+Education
+BSc Economics, University of Leeds (2025)
+Dissertation: effect of store opening hours on local spending, analysed in R
+
+Skills
+Excel, SQL, Power BI, R, PostgreSQL
