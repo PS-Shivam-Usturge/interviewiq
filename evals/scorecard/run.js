@@ -26,8 +26,9 @@ const { generateQuestionBank }         = await import("../../backend/agents/ques
 const { analyseAnswer }                = await import("../../backend/agents/answerAgent.js");
 const { judgeRubric }                  = await import("../judge/evalAgent.js");
 
-// Set before the first run, so they are goals and not a description of the result
-const TARGETS     = { parse: 90, question: 80, answer: 80 };
+// Agreed before a run, so they are goals and not a description of the result.
+// answer was 80 at first and was raised to 90 after review.
+const TARGETS     = { parse: 90, question: 80, answer: 90 };
 const CONCURRENCY = 6; // model calls in flight, shared by all agents
 const RESULTS_DIR = path.join(__dirname, "../results");
 const JSON_PATH   = path.join(RESULTS_DIR, "scorecard.json");
@@ -151,17 +152,16 @@ async function scoreQuestion(sc) {
 
 // ── Answer agent: scores vs reference scores ─────────────────────────────────────
 // 50% within ±1 of the reference score, 25% right flags, 25% right order
-// (every pair the reference ranks apart must be ranked the same way).
+// (for each question, every pair the reference ranks apart must be ranked the same way).
 
 async function scoreAnswer(sc, reference) {
-  const { question, category, items } = sc.answers;
-  const rows = await Promise.all(items.map(async (it) => {
+  const rows = await Promise.all(sc.answers.flatMap(({ question, category, items }) => items.map(async (it) => {
     const r = await limit(() => analyseAnswer({ question, answer: it.text, questionCategory: category, jdSummary: sc.profile.jd, resumeSummary: sc.profile.resume }));
     const flags   = r.flags || [];
     const flagsOk = flags.every(f => it.okFlags.includes(f)) && (!it.expectAny || it.expectAny.some(f => flags.includes(f)));
-    return { id: it.id, level: it.level, reference: reference[it.id], agent: r.overall_score, diff: +Math.abs(r.overall_score - reference[it.id]).toFixed(2), flags, flagsOk, expectAny: it.expectAny, okFlags: it.okFlags };
-  }));
-  const pairs = rows.flatMap((a, i) => rows.slice(i + 1).map(b => [a, b])).filter(([a, b]) => a.reference !== b.reference);
+    return { id: it.id, question, level: it.level, reference: reference[it.id], agent: r.overall_score, diff: +Math.abs(r.overall_score - reference[it.id]).toFixed(2), flags, flagsOk, expectAny: it.expectAny, okFlags: it.okFlags };
+  })));
+  const pairs = rows.flatMap((a, i) => rows.slice(i + 1).map(b => [a, b])).filter(([a, b]) => a.question === b.question && a.reference !== b.reference);
   const right = pairs.filter(([a, b]) => Math.sign(a.reference - b.reference) === Math.sign(a.agent - b.agent));
   const within = mean(rows.map(r => (r.diff <= 1 ? 1 : 0)));
   const flagAcc = mean(rows.map(r => (r.flagsOk ? 1 : 0)));
@@ -177,7 +177,7 @@ async function scoreAnswer(sc, reference) {
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 const reference   = JSON.parse(fs.readFileSync(path.join(__dirname, "reference-scores.json"), "utf-8"));
-const missing = scenarios.flatMap(s => s.answers.items.map(i => i.id))
+const missing = scenarios.flatMap(s => s.answers.flatMap(a => a.items.map(i => i.id)))
   .filter(id => { const v = reference.scores?.[id]; return typeof v !== "number" || v < 0 || v > 10; });
 
 const wanted  = (a) => !only.length || only.includes(a);
@@ -320,8 +320,6 @@ Judge each answer for the level of the role (senior, mid or junior).
 
 ${scenarios.map(s => `## ${s.profile.jd.role_title} (${s.difficulty})
 
-**Question:** ${s.answers.question}
-
-${s.answers.items.map(i => `**${i.id}** — score: ____\n\n> ${i.text}`).join("\n\n")}
+${s.answers.map(a => `**Question:** ${a.question}\n\n${a.items.map(i => `**${i.id}** — score: ____\n\n> ${i.text}`).join("\n\n")}`).join("\n\n")}
 `).join("\n")}`;
 }

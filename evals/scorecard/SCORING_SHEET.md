@@ -29,6 +29,20 @@ Judge each answer for the level of the role (senior, mid or junior).
 
 > That can be a tricky one. You need to make sure the system is designed well so it doesn't happen. We always followed best practices and tested things properly, and usually the framework takes care of it. It hasn't really been a big problem for me.
 
+**Question:** Tell me about a time you disagreed with a teammate about a technical decision.
+
+**A10** — score: ____
+
+> On the refund pipeline at Braintree, a teammate wanted to publish the Kafka event straight after the database write, and I thought we could lose events if the service crashed between the two. Instead of arguing, I wrote a small test that killed the process at that point, and we lost 3 events out of 1,000. My teammate's concern was that an outbox table would slow the release, which was fair, so we agreed to ship the outbox for refunds only and leave the other events as they were. It took four extra days. We had no missing refunds afterwards, and the teammate later moved the other events over too. I learned to bring evidence early instead of debating opinions.
+
+**A11** — score: ____
+
+> I don't really get into disagreements. I'm easy to work with and I think communication is the key to everything. If there is a problem, we talk and it gets sorted out.
+
+**A12** — score: ____
+
+> A colleague wanted to use MongoDB for a new service and I preferred PostgreSQL because our data was relational and we needed transactions. We discussed it with the team lead, went through the pros and cons, and chose PostgreSQL. It worked fine and we stayed on good terms.
+
 ## AI Engineer (mid)
 
 **Question:** Our assistant sometimes gives confident answers that are not in the policy documents. How would you find out why and fix it?
@@ -45,6 +59,20 @@ Judge each answer for the level of the role (senior, mid or junior).
 
 > This is hallucination. I would use RAG so the model gets the policy text, and I would tell it in the prompt to answer only from that text. I would also lower the temperature. Then I would test it with some questions and see if the answers are better.
 
+**Question:** How would you decide how to split policy documents into chunks for search?
+
+**A13** — score: ____
+
+> I would split the documents into chunks of around 500 tokens with some overlap, so a sentence isn't cut off between two chunks. If the chunks are too big the search gets less precise, and if they are too small the context is lost. I would try a few sizes and see which works better.
+
+**A14** — score: ____
+
+> I would just use the default setting of the library. The people who made it already know the best size, so it works for every document and there is no need to change it.
+
+**A15** — score: ____
+
+> I'd start from how the documents are written. Policies have numbered clauses, so I'd split by clause and keep the section heading and policy name with each chunk, because a clause like 'this does not apply to water damage' means nothing without its heading. Very long clauses I'd split further with a small overlap, and tables I'd keep whole. To choose between options I'd write about forty real questions from claims staff with the clause that answers each one, and measure how often the right clause is in the top five results. The trade-off is that clause-based splitting needs a parser for each document layout, so for messy scans I'd fall back to fixed-size chunks.
+
 ## Junior Data Analyst — Retail Insights (junior)
 
 **Question:** You get last week's sales data and one store shows zero sales on Saturday. What do you do?
@@ -60,3 +88,17 @@ Judge each answer for the level of the role (senior, mid or junior).
 **A9** — score: ____
 
 > I would check if the data is correct, because zero sales on a Saturday looks strange. Maybe the store was closed or there was a system problem. I would ask my manager or the store about it, and then correct the data if it was wrong.
+
+**Question:** What is the difference between an inner join and a left join, and when would you use each?
+
+**A16** — score: ____
+
+> They give the same result. A left join is just the older way of writing it and an inner join is faster, so I always use inner join.
+
+**A17** — score: ____
+
+> An inner join keeps only rows that match in both tables. A left join keeps every row from the left table and fills in nulls where there's no match on the right. At CityCare I needed donors who hadn't given that year, so I left joined donors to donations and kept the rows where the donation ID was null. With an inner join those people would have disappeared from the list. For total donations per donor who gave, I used an inner join. One thing I watch for is putting a filter on the right table in the WHERE clause, because that quietly turns a left join into an inner join.
+
+**A18** — score: ____
+
+> An inner join returns only the rows that match in both tables. A left join returns all the rows from the left table, and nulls if there is no match. I would use an inner join when I only need matching data and a left join when I don't want to lose rows.

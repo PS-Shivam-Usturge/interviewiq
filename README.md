@@ -1235,7 +1235,7 @@ evals/
 ├── scorecard/              # "how good is each agent?" — 0-100 scores (see Agent scorecard)
 │   ├── run.js
 │   ├── scenarios.js        # 3 role/resume pairs + answer key
-│   ├── reference-scores.json   # reference score for each of the 9 candidate answers
+│   ├── reference-scores.json   # reference score for each of the 18 candidate answers
 │   └── SCORING_SHEET.md    # blind sheet for a person to score those answers
 └── results/
     ├── results.json        # machine-readable results of the latest run (committed sample)
@@ -1283,13 +1283,22 @@ The test suite above answers *"does it still work?"* (pass/fail). The scorecard 
 |---|---|---|---|
 | parseAgent | Average of 12 checks per scenario against the answer key, including skills missed and skills the document does not state | 99 | 90 |
 | questionAgent | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 94 | 80 |
-| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference | 83 | 80 |
+| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference (18 answers) | 96 | 90 |
 
 [`evals/results/scorecard.md`](evals/results/scorecard.md) gives the verdict, the reasons and the evidence behind every number. The report agent and orchestrator make judgement calls without a single correct answer, so they are covered by behaviour tests and the LLM judge instead.
 
 **What it found:** the first answerAgent run scored 75. Only 4 of 9 answers got the right flags, because the prompt listed the flags without defining them. After adding a flag guide to `answerAgent/system.md` it scored 83, with 7 of 9 correct.
 
-**Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide was checked on the same answers that exposed the problem; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
+The remaining gap was average answers, all marked 4/10 because the prompt never said what a 4, 6 or 8 means. We added a scoring scale to the prompt, plus 9 new answers whose reference scores were set before any run. Same answers, old prompt vs new:
+
+| Answers | Old prompt | New prompt (3 runs) |
+|---|---|---|
+| Original 9 | 81 | 94, 94, 94 |
+| All 18 | 91 | 96, 97, 96 |
+
+The new answers were easier (the old prompt also scored them correctly), so the original 9 show the real improvement: 81 → 94. Still open: the agent sometimes adds an extra flag to weak answers.
+
+**Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide and scoring scale were written after seeing results on the original 9 answers; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
 
 ### Interpreting results
 
@@ -1304,8 +1313,7 @@ The test suite above answers *"does it still work?"* (pass/fail). The scorecard 
 Every run writes `evals/results/results.json` (all cases, failure reasons, judge scores, timings) and `evals/results/report.md` — the human-readable **evaluation report**: summary, gates, LLM-judge table, failures, and a **watch list** of borderline signals in passing cases (rubric criteria ≤3/5, pairwise verdicts that flipped when A/B were swapped, low free-form scores). Re-render the report without calling any model: `node ../evals/runner.js --report-only`.
 
 **Latest committed run:** 56/56 (100%), see [`evals/results/report.md`](evals/results/report.md). Key findings on the watch list:
-- `answer-011` — the answer evaluator is slightly **harsher than the answer key** on vague answers (1/10 vs expected 2-4) and **over-flags** (adds `evasive` to a merely vague answer). Candidate prompt tweak: calibrate "vague but correct definition" to 2-3.
-- `question-012` — the pairwise judge preferred whichever bank it read first, so the A/B swap scored it a **tie** instead of a win: position bias detected and neutralised.
+- `orch-009` — the follow-up question names idempotency keys, which slightly hints at the answer (neutrality 3/5).
 
 **Per-agent failures**
 

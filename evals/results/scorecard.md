@@ -7,7 +7,7 @@ The sample is small, so treat a score as an indicator, not proof. LLM output var
 |---|---|---|---|---|---|---|
 | Parse agent | **99/100** | 90 | ✅ Strong | 100 | 99 | 98 |
 | Question agent | **94/100** | 80 | ✅ Strong | 88 | 95 | 98 |
-| Answer agent | **83/100** | 80 | ✅ Good | 75 | 100 | 75 |
+| Answer agent | **96/100** | 90 | ✅ Strong | 96 | 100 | 92 |
 
 Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Needs improvement** = below target.
 
@@ -33,16 +33,15 @@ Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Ne
   - AI Engineer role — Uses the candidate's background (50%): 1 questions
   - Junior Data Analyst — Judge: personalisation (75%): 4/5 — Q3 specifically uses PostgreSQL (from Maya's resume), Q1 references her Data Assistant title and 1-year tenure, Q2 probes whether she has recurring reporting experience (a gap — her resume lists tools but no dashboard ownership). Multiple questions deliberately probe resume claims.
 
-### Answer agent: Good (83/100)
+### Answer agent: Strong (96/100)
 
-- 7 of 9 scores were within ±1 of the reference score
-- 7 of 9 answers got the right flags
+- 18 of 18 scores were within ±1 of the reference score
+- 15 of 18 answers got the right flags
 - 3 of 3 roles had all answers ranked in the right order
 - Lost points on:
-  - Senior Payments Engineer — A1 (average): score (0%): agent 4/10
-  - Senior Payments Engineer — A3 (weak): flags (0%): vague, evasive, no_examples, inaccurate
-  - Junior Data Analyst — A9 (average): score (0%): agent 4/10
-  - Junior Data Analyst — A8 (weak): flags (0%): inaccurate, evasive
+  - Senior Payments Engineer — A3 (weak): flags (0%): vague, evasive, no_examples, overconfident
+  - Junior Data Analyst — A8 (weak): flags (0%): inaccurate, overconfident
+  - Junior Data Analyst — A16 (weak): flags (0%): inaccurate, contradicts_resume
 
 ## Report agent and orchestrator — behaviour tests
 
@@ -52,9 +51,9 @@ These two make judgement calls that have no single correct answer, so they are t
 | Agent | Tests passed | LLM judge | Failures |
 |---|---|---|---|
 | Report agent | 11/11 | 5/5 (evidence 5, calibration 5, balance 5, usefulness 5) | none |
-| Orchestrator | 10/10 | 5/5 (targets_gap 5, specificity 5, neutrality 5) | none |
+| Orchestrator | 10/10 | 4.33/5 (targets_gap 5, specificity 5, neutrality 3) | none |
 
-Run at 2026-12-29T06:58:40.912Z · full details in report.md
+Run at 2026-12-29T13:13:55.055Z · full details in report.md
 
 # Full evidence
 
@@ -170,49 +169,67 @@ Rules 100% · judge 95%
 | Judge: coverage | 100% | 5/5 | 5/5 — Clear categories: two opening (Q1,Q2), three technical (Q3,Q4,Q5), one behavioural (Q6), one scenario (Q7), one closing (Q8). No near-duplicates. All five required categories present. |
 | Judge: clarity | 100% | 5/5 | 5/5 — Each question is a single focused prompt. Q4 is slightly list-heavy in setup but the ask is clear. No multi-part tangles or ambiguous wording throughout. |
 
-## Answer agent — 83/100
+## Answer agent — 96/100
 
 50% scores within ±1 of the reference score + 25% correct flags + 25% same order as the reference.
-Run at 2026-12-29T06:54:17.635Z · reference scores by: Claude (AI draft, not yet reviewed by a person)
+Run at 2026-12-29T13:10:05.437Z · reference scores by: Claude (AI draft, not yet reviewed by a person)
 
-### Senior Payments Engineer · strong match — 75/100
+### Senior Payments Engineer · strong match — 96/100
 
-Within ±1: 67% · average difference 1 points · flags 67% · order 100%
+Within ±1: 100% · average difference 0.5 points · flags 83% · order 100%
 
 | Check | Score | Expected | Actual |
 |---|---|---|---|
-| A1 (average): score | 0% | reference 6/10 ±1 | agent 4/10 |
+| A1 (average): score | 100% | reference 6/10 ±1 | agent 5/10 |
 | A2 (strong): score | 100% | reference 9/10 ±1 | agent 9/10 |
 | A3 (weak): score | 100% | reference 2/10 ±1 | agent 1/10 |
+| A10 (strong): score | 100% | reference 9/10 ±1 | agent 9/10 |
+| A11 (weak): score | 100% | reference 2/10 ±1 | agent 1/10 |
+| A12 (average): score | 100% | reference 5/10 ±1 | agent 5/10 |
 | A1 (average): flags | 100% | none, or: vague, no_examples | vague, no_examples |
 | A2 (strong): flags | 100% | none | none |
-| A3 (weak): flags | 0% | at least one of: vague, evasive, no_examples; nothing outside: vague, evasive, no_examples | vague, evasive, no_examples, inaccurate |
-| Same order as reference | 100% | 3 pairs | 3 correct |
+| A3 (weak): flags | 0% | at least one of: vague, evasive, no_examples; nothing outside: vague, evasive, no_examples | vague, evasive, no_examples, overconfident |
+| A10 (strong): flags | 100% | none | none |
+| A11 (weak): flags | 100% | at least one of: vague, no_examples, evasive; nothing outside: vague, no_examples, evasive | evasive, no_examples, vague |
+| A12 (average): flags | 100% | none, or: vague, no_examples | vague, no_examples |
+| Same order as reference | 100% | 6 pairs | 6 correct |
 
 ### AI Engineer role · .NET developer (skills mismatch) — 100/100
 
-Within ±1: 100% · average difference 0.67 points · flags 100% · order 100%
+Within ±1: 100% · average difference 0.83 points · flags 100% · order 100%
 
 | Check | Score | Expected | Actual |
 |---|---|---|---|
 | A4 (weak): score | 100% | reference 1/10 ±1 | agent 1/10 |
 | A5 (strong): score | 100% | reference 9/10 ±1 | agent 8/10 |
 | A6 (average): score | 100% | reference 5/10 ±1 | agent 4/10 |
-| A4 (weak): flags | 100% | at least one of: inaccurate; nothing outside: inaccurate, overconfident, vague, no_examples | inaccurate, overconfident, vague |
+| A13 (average): score | 100% | reference 5/10 ±1 | agent 4/10 |
+| A14 (weak): score | 100% | reference 2/10 ±1 | agent 1/10 |
+| A15 (strong): score | 100% | reference 9/10 ±1 | agent 8/10 |
+| A4 (weak): flags | 100% | at least one of: inaccurate; nothing outside: inaccurate, overconfident, vague, no_examples | inaccurate, overconfident, no_examples |
 | A5 (strong): flags | 100% | none | none |
 | A6 (average): flags | 100% | none, or: vague, no_examples | vague, no_examples |
-| Same order as reference | 100% | 3 pairs | 3 correct |
+| A13 (average): flags | 100% | none, or: vague, no_examples | vague, no_examples |
+| A14 (weak): flags | 100% | at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate, overconfident | inaccurate, vague, overconfident |
+| A15 (strong): flags | 100% | none | none |
+| Same order as reference | 100% | 6 pairs | 6 correct |
 
-### Junior Data Analyst · recent graduate — 75/100
+### Junior Data Analyst · recent graduate — 92/100
 
-Within ±1: 67% · average difference 1 points · flags 67% · order 100%
+Within ±1: 100% · average difference 0.5 points · flags 67% · order 100%
 
 | Check | Score | Expected | Actual |
 |---|---|---|---|
 | A7 (strong): score | 100% | reference 9/10 ±1 | agent 8/10 |
 | A8 (weak): score | 100% | reference 1/10 ±1 | agent 1/10 |
-| A9 (average): score | 0% | reference 6/10 ±1 | agent 4/10 |
+| A9 (average): score | 100% | reference 6/10 ±1 | agent 5/10 |
+| A16 (weak): score | 100% | reference 1/10 ±1 | agent 1/10 |
+| A17 (strong): score | 100% | reference 9/10 ±1 | agent 9/10 |
+| A18 (average): score | 100% | reference 6/10 ±1 | agent 7/10 |
 | A7 (strong): flags | 100% | none | none |
-| A8 (weak): flags | 0% | at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate | inaccurate, evasive |
+| A8 (weak): flags | 0% | at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate | inaccurate, overconfident |
 | A9 (average): flags | 100% | none, or: vague, no_examples | vague, no_examples |
-| Same order as reference | 100% | 3 pairs | 3 correct |
+| A16 (weak): flags | 0% | at least one of: inaccurate; nothing outside: vague, no_examples, inaccurate, overconfident | inaccurate, contradicts_resume |
+| A17 (strong): flags | 100% | none | none |
+| A18 (average): flags | 100% | none, or: vague, no_examples | no_examples |
+| Same order as reference | 100% | 6 pairs | 6 correct |

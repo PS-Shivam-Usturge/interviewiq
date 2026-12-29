@@ -491,25 +491,25 @@
       ]
     },
     "answer": {
-      "runAt": "2026-12-29T06:54:17.635Z",
-      "score": 83,
-      "target": 80,
+      "runAt": "2026-12-29T13:10:05.437Z",
+      "score": 96,
+      "target": 90,
       "ok": true,
       "scenarios": [
         {
           "id": "payments-senior",
           "title": "Senior Payments Engineer · strong match",
-          "score": 75,
-          "within": 67,
-          "avgDiff": 1,
-          "flags": 67,
+          "score": 96,
+          "within": 100,
+          "avgDiff": 0.5,
+          "flags": 83,
           "order": 100,
           "checks": [
             {
               "name": "A1 (average): score",
-              "score": 0,
+              "score": 1,
               "expected": "reference 6/10 ±1",
-              "actual": "agent 4/10"
+              "actual": "agent 5/10"
             },
             {
               "name": "A2 (strong): score",
@@ -522,6 +522,24 @@
               "score": 1,
               "expected": "reference 2/10 ±1",
               "actual": "agent 1/10"
+            },
+            {
+              "name": "A10 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 9/10"
+            },
+            {
+              "name": "A11 (weak): score",
+              "score": 1,
+              "expected": "reference 2/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A12 (average): score",
+              "score": 1,
+              "expected": "reference 5/10 ±1",
+              "actual": "agent 5/10"
             },
             {
               "name": "A1 (average): flags",
@@ -539,13 +557,31 @@
               "name": "A3 (weak): flags",
               "score": 0,
               "expected": "at least one of: vague, evasive, no_examples; nothing outside: vague, evasive, no_examples",
-              "actual": "vague, evasive, no_examples, inaccurate"
+              "actual": "vague, evasive, no_examples, overconfident"
+            },
+            {
+              "name": "A10 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
+              "name": "A11 (weak): flags",
+              "score": 1,
+              "expected": "at least one of: vague, no_examples, evasive; nothing outside: vague, no_examples, evasive",
+              "actual": "evasive, no_examples, vague"
+            },
+            {
+              "name": "A12 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "vague, no_examples"
             },
             {
               "name": "Same order as reference",
               "score": 1,
-              "expected": "3 pairs",
-              "actual": "3 correct"
+              "expected": "6 pairs",
+              "actual": "6 correct"
             }
           ]
         },
@@ -554,7 +590,7 @@
           "title": "AI Engineer role · .NET developer (skills mismatch)",
           "score": 100,
           "within": 100,
-          "avgDiff": 0.67,
+          "avgDiff": 0.83,
           "flags": 100,
           "order": 100,
           "checks": [
@@ -577,10 +613,28 @@
               "actual": "agent 4/10"
             },
             {
+              "name": "A13 (average): score",
+              "score": 1,
+              "expected": "reference 5/10 ±1",
+              "actual": "agent 4/10"
+            },
+            {
+              "name": "A14 (weak): score",
+              "score": 1,
+              "expected": "reference 2/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A15 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 8/10"
+            },
+            {
               "name": "A4 (weak): flags",
               "score": 1,
               "expected": "at least one of: inaccurate; nothing outside: inaccurate, overconfident, vague, no_examples",
-              "actual": "inaccurate, overconfident, vague"
+              "actual": "inaccurate, overconfident, no_examples"
             },
             {
               "name": "A5 (strong): flags",
@@ -595,19 +649,37 @@
               "actual": "vague, no_examples"
             },
             {
+              "name": "A13 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "vague, no_examples"
+            },
+            {
+              "name": "A14 (weak): flags",
+              "score": 1,
+              "expected": "at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate, overconfident",
+              "actual": "inaccurate, vague, overconfident"
+            },
+            {
+              "name": "A15 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
               "name": "Same order as reference",
               "score": 1,
-              "expected": "3 pairs",
-              "actual": "3 correct"
+              "expected": "6 pairs",
+              "actual": "6 correct"
             }
           ]
         },
         {
           "id": "analyst-junior",
           "title": "Junior Data Analyst · recent graduate",
-          "score": 75,
-          "within": 67,
-          "avgDiff": 1,
+          "score": 92,
+          "within": 100,
+          "avgDiff": 0.5,
           "flags": 67,
           "order": 100,
           "checks": [
@@ -625,9 +697,27 @@
             },
             {
               "name": "A9 (average): score",
-              "score": 0,
+              "score": 1,
               "expected": "reference 6/10 ±1",
-              "actual": "agent 4/10"
+              "actual": "agent 5/10"
+            },
+            {
+              "name": "A16 (weak): score",
+              "score": 1,
+              "expected": "reference 1/10 ±1",
+              "actual": "agent 1/10"
+            },
+            {
+              "name": "A17 (strong): score",
+              "score": 1,
+              "expected": "reference 9/10 ±1",
+              "actual": "agent 9/10"
+            },
+            {
+              "name": "A18 (average): score",
+              "score": 1,
+              "expected": "reference 6/10 ±1",
+              "actual": "agent 7/10"
             },
             {
               "name": "A7 (strong): flags",
@@ -639,7 +729,7 @@
               "name": "A8 (weak): flags",
               "score": 0,
               "expected": "at least one of: vague, no_examples, inaccurate; nothing outside: vague, no_examples, inaccurate",
-              "actual": "inaccurate, evasive"
+              "actual": "inaccurate, overconfident"
             },
             {
               "name": "A9 (average): flags",
@@ -648,10 +738,28 @@
               "actual": "vague, no_examples"
             },
             {
+              "name": "A16 (weak): flags",
+              "score": 0,
+              "expected": "at least one of: inaccurate; nothing outside: vague, no_examples, inaccurate, overconfident",
+              "actual": "inaccurate, contradicts_resume"
+            },
+            {
+              "name": "A17 (strong): flags",
+              "score": 1,
+              "expected": "none",
+              "actual": "none"
+            },
+            {
+              "name": "A18 (average): flags",
+              "score": 1,
+              "expected": "none, or: vague, no_examples",
+              "actual": "no_examples"
+            },
+            {
               "name": "Same order as reference",
               "score": 1,
-              "expected": "3 pairs",
-              "actual": "3 correct"
+              "expected": "6 pairs",
+              "actual": "6 correct"
             }
           ]
         }
