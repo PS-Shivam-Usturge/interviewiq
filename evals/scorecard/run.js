@@ -5,6 +5,7 @@
 //
 //   node evals/scorecard/run.js                  score all agents
 //   node evals/scorecard/run.js --only answer    parse | question | answer (repeatable)
+//   node evals/scorecard/run.js --label run-1   write to results/runs/run-1.* (used by consistency.js)
 //   node evals/scorecard/run.js --report-only    re-render scorecard.md (no model calls)
 //   node evals/scorecard/run.js --sheet          write SCORING_SHEET.md (no model calls)
 //
@@ -29,14 +30,17 @@ const { judgeRubric }                  = await import("../judge/evalAgent.js");
 // Agreed before a run, so they are goals and not a description of the result.
 // answer was 80 at first and was raised to 90 after review.
 const TARGETS     = { parse: 90, question: 80, answer: 90 };
-const CONCURRENCY = 6; // model calls in flight, shared by all agents
+const CONCURRENCY = Number(process.env.SCORECARD_CONCURRENCY) || 6; // model calls in flight, shared by all agents
 const RESULTS_DIR = path.join(__dirname, "../results");
-const JSON_PATH   = path.join(RESULTS_DIR, "scorecard.json");
+const argv        = process.argv.slice(2);
+const runLabel    = argv.includes("--label") ? argv[argv.indexOf("--label") + 1] : null;
+if (argv.includes("--label") && !/^[\w-]+$/.test(runLabel ?? "")) { console.error("--label needs a simple name, e.g. run-1"); process.exit(2); }
+const JSON_PATH   = path.join(RESULTS_DIR, runLabel ? `runs/${runLabel}.json` : "scorecard.json");
+const MD_PATH     = JSON_PATH.replace(/json$/, "md");
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const pct  = (x) => Math.round(x * 100);
 
-const argv = process.argv.slice(2);
 const only = argv.flatMap((a, i) => (a === "--only" ? [argv[i + 1]] : []));
 const unknown = only.filter(a => !(a in TARGETS));
 if (unknown.length) {
@@ -51,8 +55,8 @@ if (argv.includes("--sheet")) {
 }
 
 if (argv.includes("--report-only")) {
-  fs.writeFileSync(path.join(RESULTS_DIR, "scorecard.md"), renderReport(JSON.parse(fs.readFileSync(JSON_PATH, "utf-8")).agents));
-  console.log("Re-rendered evals/results/scorecard.md");
+  fs.writeFileSync(MD_PATH, renderReport(JSON.parse(fs.readFileSync(JSON_PATH, "utf-8")).agents));
+  console.log(`Re-rendered ${path.relative(process.cwd(), MD_PATH)}`);
   process.exit(0);
 }
 
@@ -205,16 +209,16 @@ if (wanted("answer")) {
 }
 await Promise.all(runs);
 
-fs.mkdirSync(RESULTS_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(JSON_PATH), { recursive: true });
 fs.writeFileSync(JSON_PATH, JSON.stringify({ agents }, null, 2));
-fs.writeFileSync(path.join(RESULTS_DIR, "scorecard.md"), renderReport(agents));
+fs.writeFileSync(MD_PATH, renderReport(agents));
 
 console.log(`\n${"─".repeat(60)}`);
 for (const name of Object.keys(TARGETS)) {
   const a = agents[name];
   console.log(a ? `  ${name.padEnd(10)} ${String(a.score).padStart(3)}/100  target ${a.target}  ${a.ok ? "MET" : "BELOW"}   [${a.scenarios.map(s => s.score).join(", ")}]` : `  ${name.padEnd(10)} not scored yet`);
 }
-console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s — see evals/results/scorecard.md`);
+console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s — see ${path.relative(process.cwd(), MD_PATH)}`);
 process.exit(Object.values(agents).every(a => a.ok) ? 0 : 1);
 
 // ── Markdown ─────────────────────────────────────────────────────────────────
@@ -267,7 +271,7 @@ function renderReport(all) {
     answer:   "50% scores within ±1 of the reference score + 25% correct flags + 25% same order as the reference.",
   };
   const names = Object.keys(TARGETS);
-  return `# InterviewIQ — Agent Scorecard
+  return `# InterviewIQ — Agent Scorecard${runLabel ? ` (${runLabel})` : ""}
 
 Each agent is scored 0–100 on ${scenarios.length} role/resume pairs against an answer key.
 The sample is small, so treat a score as an indicator, not proof. LLM output varies, so scores move a little between runs.

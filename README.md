@@ -1234,19 +1234,22 @@ evals/
 ├── fixtures/               # JD, resumes, answer transcripts, golden reference question bank
 ├── scorecard/              # "how good is each agent?" — 0-100 scores (see Agent scorecard)
 │   ├── run.js
+│   ├── consistency.js      # 3 full runs + how much the numbers move
 │   ├── scenarios.js        # 3 role/resume pairs + answer key
 │   ├── reference-scores.json   # reference score for each of the 18 candidate answers
 │   └── SCORING_SHEET.md    # blind sheet for a person to score those answers
 └── results/
     ├── results.json        # machine-readable results of the latest run (committed sample)
     ├── report.md           # human-readable evaluation report of the latest run
-    └── scorecard.md        # score, verdict and reasons per agent (+ scorecard.json)
+    ├── scorecard.md        # score, verdict and reasons per agent (+ scorecard.json)
+    └── runs/               # run-1..3 scorecards + consistency.md
 ```
 
 ```bash
 cd backend
 npm run eval            # full suite incl. LLM judge, compared against evals/baseline.json
 npm run eval:scorecard  # 0-100 score per agent, with reasons
+npm run eval:consistency  # 3 scorecard runs, ~4 minutes, ~90 Claude calls
 npm run eval:quick      # skip LLM-judge assertions (faster, cheaper)
 npm run eval:baseline   # run the full suite and save it as the new baseline
 node ../evals/runner.js --only orchestrator --concurrency 2   # one agent, custom parallelism
@@ -1297,6 +1300,8 @@ The remaining gap was average answers, all marked 4/10 because the prompt never 
 | All 18 | 91 | 96, 97, 96 |
 
 The new answers were easier (the old prompt also scored them correctly), so the original 9 show the real improvement: 81 → 94. Still open: the agent sometimes adds an extra flag to weak answers.
+
+**Is it consistent?** Three full runs with the same prompts ([`evals/results/runs/consistency.md`](evals/results/runs/consistency.md)): parseAgent 99, 99, 99; questionAgent 97, 96, 97; answerAgent 96, 96, 97. The answer agent gave all 18 answers the same score in every run; only its flags varied.
 
 **Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide and scoring scale were written after seeing results on the original 9 answers; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
 
