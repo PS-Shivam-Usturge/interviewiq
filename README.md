@@ -1285,8 +1285,10 @@ The test suite above answers *"does it still work?"* (pass/fail). The scorecard 
 | Agent | How the score is calculated | Score | Target |
 |---|---|---|---|
 | parseAgent | Average of 12 checks per scenario against the answer key, including skills missed and skills the document does not state | 99 | 90 |
-| questionAgent | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 94 | 80 |
-| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference (18 answers) | 96 | 90 |
+| questionAgent | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 98 | 95 |
+| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference (18 answers) | 96 | 95 |
+
+Scores are the average of 3 runs. Targets are judgement calls agreed before a run: parsing is factual, so it started at 90; questions and answers involve judgement, so they started at 80 and were raised to 95 after review.
 
 [`evals/results/scorecard.md`](evals/results/scorecard.md) gives the verdict, the reasons and the evidence behind every number. The report agent and orchestrator make judgement calls without a single correct answer, so they are covered by behaviour tests and the LLM judge instead.
 
@@ -1301,7 +1303,9 @@ The remaining gap was average answers, all marked 4/10 because the prompt never 
 
 The new answers were easier (the old prompt also scored them correctly), so the original 9 show the real improvement: 81 → 94. Still open: the agent sometimes adds an extra flag to weak answers.
 
-**Is it consistent?** Three full runs with the same prompts ([`evals/results/runs/consistency.md`](evals/results/runs/consistency.md)): parseAgent 99, 99, 99; questionAgent 97, 96, 97; answerAgent 96, 96, 97. The answer agent gave all 18 answers the same score in every run; only its flags varied.
+**questionAgent:** it never received the candidate's achievements, although parseAgent extracts them, so questions leaned on skills alone. It now gets them, and its prompt asks for full coverage of the role's responsibilities and one thing per question. The scorecard's topic check also missed word forms such as "mentored"; the saved questions of all runs were re-marked with the corrected check. Same check, three runs each: 98, 97, 97 before, 100, 96, 99 after.
+
+**Is it consistent?** Three full runs with the same prompts ([`evals/results/runs/consistency.md`](evals/results/runs/consistency.md)): parseAgent 99, 99, 99; questionAgent 100, 96, 99; answerAgent 96, 96, 96. The answer agent gave 17 of 18 answers the same score in every run, and the other stayed within 1 point.
 
 **Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide and scoring scale were written after seeing results on the original 9 answers; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
 
@@ -1318,7 +1322,7 @@ The new answers were easier (the old prompt also scored them correctly), so the 
 Every run writes `evals/results/results.json` (all cases, failure reasons, judge scores, timings) and `evals/results/report.md` — the human-readable **evaluation report**: summary, gates, LLM-judge table, failures, and a **watch list** of borderline signals in passing cases (rubric criteria ≤3/5, pairwise verdicts that flipped when A/B were swapped, low free-form scores). Re-render the report without calling any model: `node ../evals/runner.js --report-only`.
 
 **Latest committed run:** 56/56 (100%), see [`evals/results/report.md`](evals/results/report.md). Key findings on the watch list:
-- `orch-009` — the follow-up question names idempotency keys, which slightly hints at the answer (neutrality 3/5).
+- `question-012` — the pairwise judge preferred whichever bank it read first, so the A/B swap scored it a **tie**: position bias detected and neutralised.
 
 **Per-agent failures**
 

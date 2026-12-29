@@ -28,8 +28,8 @@ const { analyseAnswer }                = await import("../../backend/agents/answ
 const { judgeRubric }                  = await import("../judge/evalAgent.js");
 
 // Agreed before a run, so they are goals and not a description of the result.
-// answer was 80 at first and was raised to 90 after review.
-const TARGETS     = { parse: 90, question: 80, answer: 90 };
+// question and answer were 80 at first and were raised to 95 after review (answer via 90).
+const TARGETS     = { parse: 90, question: 95, answer: 95 };
 const CONCURRENCY = Number(process.env.SCORECARD_CONCURRENCY) || 6; // model calls in flight, shared by all agents
 const RESULTS_DIR = path.join(__dirname, "../results");
 const argv        = process.argv.slice(2);
@@ -66,6 +66,8 @@ const esc  = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Whole-term match, so "go" is not found inside "mongo" and "r" not inside "react"
 const has    = (text, term) => new RegExp(`(?<![a-z0-9])${esc(term)}(?![a-z0-9])`, "i").test(String(text ?? ""));
 const hasAny = (text, terms) => terms.some(t => has(text, t));
+// Topics may appear with an ending: "mentor" also matches "mentored", "mentoring" and "mentorship"
+const coversTopic = (text, terms) => terms.some(t => new RegExp(`(?<![a-z0-9])${esc(t)}(s|es|d|ed|ing|ship)?(?![a-z0-9])`, "i").test(text));
 const check  = (name, score, expected, actual) => ({ name, score: +Number(score).toFixed(3), expected, actual });
 
 // An extracted skill counts as not stated when most of its words are not in the source text
@@ -131,7 +133,7 @@ async function scoreQuestion(sc) {
   const bank  = await limit(() => generateQuestionBank({ jdSummary: jd, resumeSummary: resume, difficulty: sc.difficulty }));
   const texts = bank.map(q => q.question);
   const mix   = Object.fromEntries(Object.keys(MIX).map(c => [c, bank.filter(q => q.category === c).length]));
-  const missed = sc.questions.must_cover.filter(g => !texts.some(t => hasAny(t, g))).map(g => g[0]);
+  const missed = sc.questions.must_cover.filter(g => !texts.some(t => coversTopic(t, g))).map(g => g[0]);
   const personal = texts.filter(t => hasAny(t, sc.questions.resume_refs)).length;
   const rules = [
     check("8 questions", bank.length === 8, 8, bank.length),

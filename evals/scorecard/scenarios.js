@@ -48,10 +48,11 @@ export default [
       resume: {
         candidate_name: "Priya Sharma", current_title: "Senior Software Engineer", years_total_experience: 7,
         skills: ["Go", "Node.js", "PostgreSQL", "Kafka", "gRPC", "Kubernetes", "Docker", "AWS", "PCI-DSS"],
+        notable_achievements: ["Led an idempotent payment retry system at Stripe handling 50M+ transactions a day", "Reduced p99 latency from 450ms to 180ms by redesigning the authorization pipeline", "Built a settlement reconciliation service at Braintree"],
       },
     },
     questions: {
-      must_cover: [["distributed", "consistency", "idempoten"], ["kafka", "event-driven", "event"], ["postgresql", "postgres", "database", "ledger"], ["mentor", "team", "junior engineer"]],
+      must_cover: [["distributed", "consistency", "idempotent", "idempotency"], ["kafka", "event-driven", "event"], ["postgresql", "postgres", "database", "ledger"], ["mentor", "team", "junior engineer"]],
       resume_refs: ["stripe", "braintree", "idempotent", "retry", "reconciliation", "pci", "tokenization", "latency", "450ms", "180ms", "7 years"],
     },
     answers: [{
@@ -106,6 +107,7 @@ export default [
       resume: {
         candidate_name: "Rohan Kulkarni", current_title: "Full Stack Developer", years_total_experience: 5,
         skills: ["C#", ".NET Framework", "ASP.NET Core", "Angular", "TypeScript", "SQL Server", "Entity Framework", "Azure DevOps", "Git"],
+        notable_achievements: ["Cut a monthly claims report from 40 to 6 minutes by rewriting SQL Server stored procedures", "Built a proof of concept that summarises claim notes with the Azure OpenAI API", "Migrated 12 screens from Web Forms to Angular"],
       },
     },
     questions: {
@@ -164,6 +166,7 @@ export default [
       resume: {
         candidate_name: "Maya Thompson", current_title: "Data Assistant", years_total_experience: 1,
         skills: ["Excel", "SQL", "Power BI", "R", "PostgreSQL"],
+        notable_achievements: ["Built a weekly Excel pivot-table report on donations at CityCare Charity", "Found and removed 1,800 duplicate donor records"],
       },
     },
     questions: {

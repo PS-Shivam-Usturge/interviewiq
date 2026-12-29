@@ -18,7 +18,9 @@ each technical question should target one of the focus areas; the scenario quest
 
 Rules:
 - Make questions specific to THIS role and candidate — not generic templates
-- Reference their actual background where relevant
+- Build at least 3 questions on something specific from the candidate's background (an achievement, employer or project where given), or on a clear gap between it and the role
+- Cover every key responsibility listed for the role in at least one question, including the people and communication ones, not only the technical ones. When the role lists such a responsibility, make it the subject of the behavioural question
+- Ask one thing per question. Give context if needed, but do not chain several sub-questions together
 - Total: 2 opening + 3 technical + 1 behavioural + 1 scenario + 1 closing = 8 questions
 
 Return this exact JSON structure (no extra fields):

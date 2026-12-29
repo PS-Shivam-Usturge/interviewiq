@@ -1,7 +1,7 @@
 {
   "agents": {
     "parse": {
-      "runAt": "2026-12-29T06:53:34.975Z",
+      "runAt": "2026-12-29T13:53:51.694Z",
       "score": 99,
       "target": 90,
       "ok": true,
@@ -39,7 +39,7 @@
               "name": "JD required skills: stated in document",
               "score": 1,
               "expected": "only skills the document states",
-              "actual": "13 extracted, all stated"
+              "actual": "12 extracted, all stated"
             },
             {
               "name": "JD: nice-to-have kept separate",
@@ -73,9 +73,9 @@
             },
             {
               "name": "Resume skills: stated in document",
-              "score": 0.967,
+              "score": 1,
               "expected": "only skills the document states",
-              "actual": "not stated (inferred or invented): idempotency patterns"
+              "actual": "28 extracted, all stated"
             },
             {
               "name": "Resume: education",
@@ -88,7 +88,7 @@
         {
           "id": "ai-mismatch",
           "title": "AI Engineer role · .NET developer (skills mismatch)",
-          "score": 99,
+          "score": 98,
           "checks": [
             {
               "name": "JD: role title",
@@ -152,9 +152,9 @@
             },
             {
               "name": "Resume skills: stated in document",
-              "score": 0.867,
+              "score": 0.8,
               "expected": "only skills the document states",
-              "actual": "not stated (inferred or invented): Database Optimization, CI/CD Pipeline Setup"
+              "actual": "not stated (inferred or invented): Database Optimization, CI/CD Pipeline Setup, AI/LLM Integration (beginner)"
             },
             {
               "name": "Resume: education",
@@ -245,255 +245,10 @@
         }
       ]
     },
-    "question": {
-      "runAt": "2026-12-29T06:54:31.453Z",
-      "score": 94,
-      "target": 80,
-      "ok": true,
-      "scenarios": [
-        {
-          "id": "payments-senior",
-          "title": "Senior Payments Engineer · strong match",
-          "score": 88,
-          "rules": 80,
-          "judge": 95,
-          "checks": [
-            {
-              "name": "8 questions",
-              "score": 1,
-              "expected": 8,
-              "actual": 8
-            },
-            {
-              "name": "Category mix",
-              "score": 1,
-              "expected": "2/3/1/1/1",
-              "actual": "2/3/1/1/1"
-            },
-            {
-              "name": "No duplicates",
-              "score": 1,
-              "expected": "all different",
-              "actual": "8 of 8 different"
-            },
-            {
-              "name": "Key topics covered",
-              "score": 0.5,
-              "expected": "distributed, kafka, postgresql, mentor",
-              "actual": "missed: distributed, mentor"
-            },
-            {
-              "name": "Uses the candidate's background",
-              "score": 0.5,
-              "expected": "2 or more questions",
-              "actual": "1 questions"
-            },
-            {
-              "name": "Judge: relevance",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — All 8 questions map directly to stated requirements: payment microservices (Q1,Q5,Q6), reliability ownership (Q2,Q7), Kafka/PostgreSQL/Go/gRPC/Kubernetes (Q3,Q4,Q5,Q7), mentoring not explicitly tested but otherwise full coverage."
-            },
-            {
-              "name": "Judge: personalisation",
-              "score": 0.75,
-              "expected": "5/5",
-              "actual": "4/5 — Q1 probes her end-to-end ownership claim; Q2 specifically targets her PCI-DSS credential; Q5 combines Go+gRPC+microservices from her exact skill list; Q3/Q4 probe Kafka and PostgreSQL depth she claims. Multiple questions deliberately reference her resume items."
-            },
-            {
-              "name": "Judge: difficulty_fit",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Questions require senior-level knowledge: exactly-once Kafka semantics (Q3), double-entry ledger schema design (Q4), resilience patterns for gRPC services (Q5), live incident triage under pressure (Q7). Consistently senior, not trivial or overly academic."
-            },
-            {
-              "name": "Judge: coverage",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Clear opening (Q1,Q2), technical deep-dives (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). All five categories present, no near-duplicates despite some payment theme overlap."
-            },
-            {
-              "name": "Judge: clarity",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Each question is a single focused prompt. Q4 lists three sub-constraints but they frame one design question coherently. Q7 is a scenario with context but a clear single ask. All are answerable without ambiguity."
-            }
-          ],
-          "questions": [
-            "You've worked across Go, Node.js, Kafka, and gRPC — walk me through the most complex payment or financial system you've owned end-to-end. What made it complex?",
-            "Given your PCI-DSS background, what does 'owning reliability of a payment flow' mean to you beyond just uptime?",
-            "In a Kafka-driven payment pipeline, how do you guarantee that a charge is applied exactly once even when a consumer crashes mid-processing and restarts?",
-            "Design a PostgreSQL schema for a double-entry payment ledger that must support high write throughput, point-in-time balance queries, and audit trails. What are your key design decisions?",
-            "You're designing a Go-based payment authorization microservice that exposes a gRPC API and calls three downstream services. How do you design this service to be resilient to partial downstream failures without blocking the caller?",
-            "Tell me about a time you caught or prevented a serious bug or incident in a payment or financial system. What was your process, and what did you change afterward?",
-            "It's Black Friday. Your Kubernetes-hosted Go payment service is processing 10x normal volume. Kafka consumer lag is spiking, PostgreSQL connections are exhausted, and some payment events are timing out. Walk me through how you triage, stabilise, and communicate — live, right now.",
-            "Given what you now know about this Payments Platform role — the scale, the reliability ownership, the mentoring expectations — what excites you most, and is there anything you'd want to know more about before deciding this is the right fit?"
-          ]
-        },
-        {
-          "id": "ai-mismatch",
-          "title": "AI Engineer role · .NET developer (skills mismatch)",
-          "score": 95,
-          "rules": 90,
-          "judge": 100,
-          "checks": [
-            {
-              "name": "8 questions",
-              "score": 1,
-              "expected": 8,
-              "actual": 8
-            },
-            {
-              "name": "Category mix",
-              "score": 1,
-              "expected": "2/3/1/1/1",
-              "actual": "2/3/1/1/1"
-            },
-            {
-              "name": "No duplicates",
-              "score": 1,
-              "expected": "all different",
-              "actual": "8 of 8 different"
-            },
-            {
-              "name": "Key topics covered",
-              "score": 1,
-              "expected": "rag, python, prompt, evaluate",
-              "actual": "all covered"
-            },
-            {
-              "name": "Uses the candidate's background",
-              "score": 0.5,
-              "expected": "2 or more questions",
-              "actual": "1 questions"
-            },
-            {
-              "name": "Judge: relevance",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Questions cover RAG pipelines (Q3), prompt engineering/evaluation (Q4), FastAPI latency (Q5), cost/quality monitoring (Q7), and claims documents (Q2/Q7) — all directly map to stated responsibilities and tech stack."
-            },
-            {
-              "name": "Judge: personalisation",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Q1 probes the .NET-to-AI career gap explicitly; Q2 probes lack of unstructured doc experience; Q6 targets the skill-ramp pattern evident from resume. Multiple questions are tailored to Rohan's background."
-            },
-            {
-              "name": "Judge: difficulty_fit",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Mid-level calibration is consistent: Q3 asks for full pipeline design (not trivial but not architect-level), Q5 adds concurrency/latency nuance, Q7 requires diagnostic reasoning. Not entry-level softball, not staff-level system design."
-            },
-            {
-              "name": "Judge: coverage",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). No near-duplicates; all eight serve distinct purposes."
-            },
-            {
-              "name": "Judge: clarity",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Each question is a single focused prompt. Q3 lists sub-components but they clarify scope rather than fragment the question. All are answerable without ambiguity."
-            }
-          ],
-          "questions": [
-            "You've spent 5 years in .NET full-stack development. What drew you to AI engineering specifically, and what have you done hands-on with LLMs or Python to prepare for this shift?",
-            "Have you worked with large unstructured document sets — like insurance claims or legal docs — in any previous role? How did you handle querying or extracting structured info from them?",
-            "Design a RAG pipeline to answer questions over 100k insurance claims PDFs. Walk me through every component from ingestion to response — including how you'd chunk, embed, store, retrieve, and generate.",
-            "You're building a prompt that extracts structured fields (claimant name, diagnosis code, denial reason) from unstructured claims text. How do you design and then systematically evaluate that prompt across hundreds of examples?",
-            "You need to expose a RAG-powered claims Q&A endpoint via FastAPI. The LLM call can take 10–30 seconds. How do you design the API to handle latency, timeouts, and concurrent users without degrading experience?",
-            "Tell me about a time you had to deliver a feature or integration in a tech stack you weren't yet proficient in. How did you get up to speed while still shipping?",
-            "It's 3 weeks post-launch. The RAG pipeline is live but stakeholders report two issues: (1) answers sometimes hallucinate claim details not in the retrieved docs, and (2) cost per query is $0.08 — 4x the target. You own both problems. Walk me through how you diagnose and fix each.",
-            "What's one area in this role — RAG architecture, prompt engineering, vector databases, Python, or LLM evaluation — where you feel least confident right now, and what's your plan to close that gap in your first 60 days?"
-          ]
-        },
-        {
-          "id": "analyst-junior",
-          "title": "Junior Data Analyst · recent graduate",
-          "score": 98,
-          "rules": 100,
-          "judge": 95,
-          "checks": [
-            {
-              "name": "8 questions",
-              "score": 1,
-              "expected": 8,
-              "actual": 8
-            },
-            {
-              "name": "Category mix",
-              "score": 1,
-              "expected": "2/3/1/1/1",
-              "actual": "2/3/1/1/1"
-            },
-            {
-              "name": "No duplicates",
-              "score": 1,
-              "expected": "all different",
-              "actual": "8 of 8 different"
-            },
-            {
-              "name": "Key topics covered",
-              "score": 1,
-              "expected": "sql, excel, dashboard, non-technical",
-              "actual": "all covered"
-            },
-            {
-              "name": "Uses the candidate's background",
-              "score": 1,
-              "expected": "2 or more questions",
-              "actual": "5 questions"
-            },
-            {
-              "name": "Judge: relevance",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Questions cover SQL, Excel data cleaning, Power BI dashboards, and presenting to non-technical colleagues — all directly stated requirements. Q3 targets PostgreSQL/SQL basics, Q4 targets Excel pivot prep, Q5 targets Power BI dashboard building, Q7 targets weekly dashboard responsibility."
-            },
-            {
-              "name": "Judge: personalisation",
-              "score": 0.75,
-              "expected": "5/5",
-              "actual": "4/5 — Q3 specifically uses PostgreSQL (from Maya's resume), Q1 references her Data Assistant title and 1-year tenure, Q2 probes whether she has recurring reporting experience (a gap — her resume lists tools but no dashboard ownership). Multiple questions deliberately probe resume claims."
-            },
-            {
-              "name": "Judge: difficulty_fit",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — SQL query in Q3 is appropriately basic (GROUP BY, WHERE, ORDER BY) for junior level. Data cleaning steps in Q4 are practical but not advanced. No questions demand architecture decisions or advanced statistics. Consistently junior-calibrated."
-            },
-            {
-              "name": "Judge: coverage",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Clear categories: two opening (Q1,Q2), three technical (Q3,Q4,Q5), one behavioural (Q6), one scenario (Q7), one closing (Q8). No near-duplicates. All five required categories present."
-            },
-            {
-              "name": "Judge: clarity",
-              "score": 1,
-              "expected": "5/5",
-              "actual": "5/5 — Each question is a single focused prompt. Q4 is slightly list-heavy in setup but the ask is clear. No multi-part tangles or ambiguous wording throughout."
-            }
-          ],
-          "questions": [
-            "You've been working as a Data Assistant for about a year — what kinds of data tasks have taken up most of your time, and what made you want to move into a dedicated analyst role?",
-            "Have you ever built a recurring report or dashboard that others relied on week to week? Walk me through it briefly.",
-            "Imagine you have a PostgreSQL table called `transactions` with columns: transaction_id, store_id, customer_id, sale_date, and total_amount. Write a query to find total sales per store for the last 7 days, ordered highest to lowest.",
-            "You receive a loyalty data export in Excel with duplicate customer IDs, some blank 'spend' cells, and inconsistent date formats like '01/12/26' and 'Dec 1 2026' mixed together. What steps do you take before building a pivot table from this data?",
-            "You're building a weekly sales dashboard in Power BI for store managers. What visuals would you include, and how would you decide what to show versus what to leave out?",
-            "Tell me about a time you found an error or inconsistency in data before it reached someone else. What did you do, and what happened?",
-            "It's Friday afternoon and you're preparing the weekly sales dashboard in Power BI. You notice that three stores show zero sales for Wednesday — which seems wrong. The dashboard is due to the regional manager by 5pm. Walk me through exactly what you do.",
-            "Is there anything about the weekly rhythm of this role — dashboards, data checks, presenting findings — that you'd want to know more about before we wrap up?"
-          ]
-        }
-      ]
-    },
     "answer": {
-      "runAt": "2026-12-29T13:10:05.437Z",
+      "runAt": "2026-12-29T13:57:10.943Z",
       "score": 96,
-      "target": 90,
+      "target": 95,
       "ok": true,
       "scenarios": [
         {
@@ -590,7 +345,7 @@
           "title": "AI Engineer role · .NET developer (skills mismatch)",
           "score": 100,
           "within": 100,
-          "avgDiff": 0.83,
+          "avgDiff": 0.67,
           "flags": 100,
           "order": 100,
           "checks": [
@@ -622,7 +377,7 @@
               "name": "A14 (weak): score",
               "score": 1,
               "expected": "reference 2/10 ±1",
-              "actual": "agent 1/10"
+              "actual": "agent 2/10"
             },
             {
               "name": "A15 (strong): score",
@@ -634,7 +389,7 @@
               "name": "A4 (weak): flags",
               "score": 1,
               "expected": "at least one of: inaccurate; nothing outside: inaccurate, overconfident, vague, no_examples",
-              "actual": "inaccurate, overconfident, no_examples"
+              "actual": "inaccurate, overconfident"
             },
             {
               "name": "A5 (strong): flags",
@@ -741,7 +496,7 @@
               "name": "A16 (weak): flags",
               "score": 0,
               "expected": "at least one of: inaccurate; nothing outside: vague, no_examples, inaccurate, overconfident",
-              "actual": "inaccurate, contradicts_resume"
+              "actual": "inaccurate, overconfident, contradicts_resume"
             },
             {
               "name": "A17 (strong): flags",
@@ -765,6 +520,251 @@
         }
       ],
       "scoredBy": "Claude (AI draft, not yet reviewed by a person)"
+    },
+    "question": {
+      "runAt": "2026-12-29T13:57:37.074Z",
+      "score": 99,
+      "target": 95,
+      "ok": true,
+      "scenarios": [
+        {
+          "id": "payments-senior",
+          "title": "Senior Payments Engineer · strong match",
+          "score": 100,
+          "rules": 100,
+          "judge": 100,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 1,
+              "expected": "distributed, kafka, postgresql, mentor",
+              "actual": "all covered"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 1,
+              "expected": "2 or more questions",
+              "actual": "5 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — All 8 questions map directly to stated responsibilities: payment microservices design (Q3,Q5,Q7), reliability ownership (Q2,Q7), mentoring (Q6), and required skills like Kafka (Q5), idempotency (Q3)."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Q1 probes Braintree-to-Stripe transition, Q3 drills into the specific 50M+ retry system claim, Q4 probes the latency reduction achievement, Q7 references the Braintree reconciliation service. Multiple questions deliberately probe resume claims."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions assume deep prior knowledge: Q3 asks about ambiguous acquirer timeouts (a subtle distributed systems edge case), Q4 asks for trade-offs, Q5 addresses partition ordering tension. Consistently senior-level depth."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). All five categories present with no near-duplicates."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Each question is a single focused prompt. Q3 has a follow-up clause but it sharpens rather than confuses the ask. All are answerable without ambiguity."
+            }
+          ],
+          "questions": [
+            "You've worked on payment infrastructure at both Braintree and Stripe. What's the most important lesson you carried from Braintree into your work at Stripe?",
+            "This role owns the reliability of payment flows end-to-end. How do you personally define reliability in a payments context, and how has that definition evolved over your 7 years?",
+            "Walk me through the core design of the idempotent payment retry system you built at Stripe for 50M+ daily transactions. Specifically, how did you handle the case where a downstream acquirer returned an ambiguous timeout — neither a clear success nor a clear failure?",
+            "You reduced p99 authorization latency from 450ms to 180ms. What was the single biggest contributor to that improvement, and what did you have to trade off to achieve it?",
+            "Payment systems often need strict per-account event ordering in Kafka, but high throughput pushes toward more partitions. How have you balanced those two pressures in practice, and what breaks if you get it wrong?",
+            "Tell me about a time you mentored an engineer who was struggling with the complexity of payment systems — things like idempotency, consistency, or financial correctness — and how you structured that mentorship.",
+            "It's 2am. Your on-call alert fires: the settlement reconciliation service — similar to what you built at Braintree — is reporting a $2M discrepancy between your internal ledger and the acquirer's settlement file. Kafka consumer lag is spiking, and two downstream microservices are returning 503s. Walk me through how you investigate and resolve this, and what you'd communicate to stakeholders.",
+            "Given everything we've discussed about this payments platform — the scale, the reliability expectations, and the mentoring component — what's the one area where you think you'd have the steepest learning curve, and what's your plan to address it?"
+          ]
+        },
+        {
+          "id": "ai-mismatch",
+          "title": "AI Engineer role · .NET developer (skills mismatch)",
+          "score": 98,
+          "rules": 100,
+          "judge": 95,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 1,
+              "expected": "rag, python, prompt, evaluate",
+              "actual": "all covered"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 1,
+              "expected": "2 or more questions",
+              "actual": "3 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions 4,5,7 directly target RAG pipelines, agent/prompt design, and cost/quality monitoring — all stated responsibilities. Q3 covers FastAPI and Python. All 8 questions map to stated skills or responsibilities."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Q1 probes the Azure OpenAI POC claim, Q2 probes the career shift, Q3 probes the .NET background vs Python gap, Q6 probes the SQL optimisation achievement, Q8 probes the skill gap implied by the resume. Five questions deliberately reference resume specifics."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Q4 and Q5 require architectural reasoning appropriate for mid-level (not trivial, not staff-level system design). Q3 is calibrated to acknowledge a likely gap without being dismissive. Overall depth is consistent with mid-level expectations."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — All five categories explicitly labelled: two opening, three technical, one behavioural, one scenario, one closing. No near-duplicates detected; each question targets a distinct area."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 0.75,
+              "expected": "5/5",
+              "actual": "4/5 — Every question is a single, clearly scoped prompt. Q3 is the most complex but remains answerable as a single question. No multi-part tangles that would confuse a candidate."
+            }
+          ],
+          "questions": [
+            "You built a POC that summarises claim notes with Azure OpenAI. Walk me through what you built, what limitations you hit, and what you would do differently today.",
+            "Your background is .NET and Angular full-stack. What specifically draws you to an AI Engineering role focused on Python and LLM pipelines rather than another full-stack position?",
+            "In C# you likely rely on strong typing, LINQ, and dependency injection. If I asked you to write a FastAPI endpoint in Python today that accepts a claim ID, fetches text from a database, and calls an LLM API, what would your code roughly look like and where do you expect to struggle?",
+            "You need to build a RAG system so claims adjusters can ask natural-language questions over thousands of PDF claim documents stored in S3. Walk me through the full pipeline you would design, from document ingestion to returning an answer.",
+            "You have an LLM agent that must decide whether to look up a claimant's policy details in SQL, search the vector store for similar past claims, or answer directly from memory. How would you design the prompt and tool definitions for this agent, and how would you evaluate whether it makes the right routing decision?",
+            "Tell me about a time you caught a performance or quality problem in a system you owned — like the claims report you cut from 40 to 6 minutes — and had to convince stakeholders to prioritise fixing it.",
+            "Three weeks after launch, your RAG pipeline for claims Q&A is returning answers that are factually wrong 15% of the time and costing 40% more per query than budgeted. You have no existing evaluation suite. How do you diagnose which part of the pipeline is at fault and reduce both error rate and cost without breaking the product?",
+            "Given that this role is a significant shift from full-stack .NET work into AI engineering, what is the one skill area you're most uncertain about, and what does your plan look like to get up to speed in the first 60 days?"
+          ]
+        },
+        {
+          "id": "analyst-junior",
+          "title": "Junior Data Analyst · recent graduate",
+          "score": 98,
+          "rules": 100,
+          "judge": 95,
+          "checks": [
+            {
+              "name": "8 questions",
+              "score": 1,
+              "expected": 8,
+              "actual": 8
+            },
+            {
+              "name": "Category mix",
+              "score": 1,
+              "expected": "2/3/1/1/1",
+              "actual": "2/3/1/1/1"
+            },
+            {
+              "name": "No duplicates",
+              "score": 1,
+              "expected": "all different",
+              "actual": "8 of 8 different"
+            },
+            {
+              "name": "Key topics covered",
+              "score": 1,
+              "expected": "sql, excel, dashboard, non-technical",
+              "actual": "all covered"
+            },
+            {
+              "name": "Uses the candidate's background",
+              "score": 1,
+              "expected": "2 or more questions",
+              "actual": "5 questions"
+            },
+            {
+              "name": "Judge: relevance",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Questions cover SQL deduplication, pivot tables, Power BI dashboards, and presenting to non-technical colleagues — all directly stated requirements. No off-role filler."
+            },
+            {
+              "name": "Judge: personalisation",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Q1 probes career move from charity to retail; Q2 drills into the specific CityCare pivot report; Q3 references the 1,800 duplicate records and PostgreSQL skill; Q6 ties behavioural to CityCare context. Four questions explicitly use resume details."
+            },
+            {
+              "name": "Judge: difficulty_fit",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — PostgreSQL deduplication query (Q3) and pivot table mechanics (Q4) are appropriately scoped for junior level — not trivial but not senior-level architecture. Power BI visual choice (Q5) is reasonable for someone with 1 year experience."
+            },
+            {
+              "name": "Judge: coverage",
+              "score": 1,
+              "expected": "5/5",
+              "actual": "5/5 — Two opening, two technical-SQL/Excel, one technical-Power BI, one behavioural, one scenario, one closing. All five categories present with no near-duplicates."
+            },
+            {
+              "name": "Judge: clarity",
+              "score": 0.75,
+              "expected": "5/5",
+              "actual": "4/5 — Each question is a single prompt with clear context. Q2 has three sub-parts ('what did it track, who used it, how did you decide') but they guide rather than confuse; still answerable as one narrative response."
+            }
+          ],
+          "questions": [
+            "You've spent your first year working with donation and donor data at CityCare. What draws you to making the move into retail analytics specifically?",
+            "Tell me about the weekly Excel pivot-table report you built at CityCare — what did it track, who used it, and how did you decide what to include?",
+            "At CityCare you removed 1,800 duplicate donor records. If you had a loyalty_customers table in PostgreSQL with duplicate email addresses, how would you write a query to find them?",
+            "If you received a raw CSV of weekly till transactions — columns like date, store_id, product, quantity, and revenue — how would you use a pivot table to show each store's total revenue by week?",
+            "You have Power BI on your CV. If you were building the weekly sales dashboard for this role, which visuals would you choose to show sales trend over time and performance by store, and why those specifically?",
+            "A key responsibility here is presenting data findings to non-technical colleagues. Can you describe a time at CityCare when you had to explain a data finding to someone who wasn't comfortable with numbers — what did you do and how did it land?",
+            "It's Monday morning and you pull this week's till data ready to build the dashboard — but you notice hundreds of transactions where the store_id is blank and several loyalty card numbers appear more than once. Walk me through how you'd handle this before the dashboard goes out to the business.",
+            "We've covered a lot today. Is there anything about the role, the team, or the data you'd be working with that you'd like to know more about?"
+          ]
+        }
+      ]
     }
   }
 }

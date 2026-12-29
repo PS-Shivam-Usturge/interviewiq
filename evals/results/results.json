@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-29T13:13:55.055Z",
+  "runAt": "2026-12-29T14:09:12.180Z",
   "provider": "claude-agent-sdk",
   "filter": "all",
   "judge": true,
@@ -63,7 +63,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 19712
+      "ms": 12322
     },
     {
       "id": "parse-002",
@@ -72,7 +72,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 19567
+      "ms": 12295
     },
     {
       "id": "parse-003",
@@ -81,7 +81,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 19567
+      "ms": 12295
     },
     {
       "id": "parse-004",
@@ -90,7 +90,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 19567
+      "ms": 12295
     },
     {
       "id": "parse-005",
@@ -99,7 +99,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 22313
+      "ms": 14111
     },
     {
       "id": "parse-006",
@@ -108,7 +108,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 22267
+      "ms": 1816
     },
     {
       "id": "parse-007",
@@ -117,7 +117,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 22267
+      "ms": 1817
     },
     {
       "id": "parse-008",
@@ -126,7 +126,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 22642
+      "ms": 16057
     },
     {
       "id": "parse-009",
@@ -135,7 +135,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 14410
+      "ms": 9633
     },
     {
       "id": "parse-010",
@@ -144,7 +144,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 41
+      "ms": 40
     },
     {
       "id": "question-001",
@@ -153,7 +153,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 54541
+      "ms": 52974
     },
     {
       "id": "question-002",
@@ -162,7 +162,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 54500
+      "ms": 52935
     },
     {
       "id": "question-003",
@@ -171,7 +171,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 54209
+      "ms": 52934
     },
     {
       "id": "question-004",
@@ -180,7 +180,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 40174
+      "ms": 45131
     },
     {
       "id": "question-005",
@@ -189,7 +189,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38
+      "ms": 38734
     },
     {
       "id": "question-006",
@@ -198,7 +198,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38
+      "ms": 20
     },
     {
       "id": "question-007",
@@ -207,7 +207,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38
+      "ms": 20
     },
     {
       "id": "question-008",
@@ -216,7 +216,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 44799
+      "ms": 57137
     },
     {
       "id": "question-009",
@@ -225,7 +225,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 115
+      "ms": 11
     },
     {
       "id": "question-010",
@@ -238,10 +238,10 @@
           "type": "llm_judge",
           "pass": true,
           "score": 9,
-          "reason": "All 8 questions are directly relevant to payments, distributed systems, and backend engineering. Q3 targets exactly-once Kafka semantics in a payments context, Q4 addresses high-write PostgreSQL degradation common in transaction systems, Q5 covers Go/Kubernetes OOM diagnosis, and Q7 integrates Kafka+PostgreSQL+gRPC in an order-processing scenario — all core fintech backend concerns. Difficulty is appropriately senior: questions probe design tradeoffs (Q2, Q7), operational diagnosis (Q4, Q5), guarantee limits (Q3), and mentorship/structural thinking (Q6, Q8), not just surface-level definitions. The opening questions (Q1, Q2) correctly warm up with experience-based framing before escalating. Minor gap: no question explicitly touches payment-specific concerns like idempotency keys, PCI compliance, reconciliation, or financial consistency beyond the Kafka exactly-once angle, which prevents a perfect 10."
+          "reason": "All eight questions are directly relevant to backend engineering and distributed systems, with strong payments/fintech alignment. Technical questions (3–5) explicitly target gRPC, Kafka, PostgreSQL, Go, Node.js, and Kubernetes — the core stack for a fintech payments platform. Question 4 (Kafka consumer lag during peak traffic without losing/duplicating events) and Question 5 (PostgreSQL connection exhaustion in Kubernetes) are appropriately senior-level: they require knowledge of consumer group mechanics, idempotency, connection pooling (pgBouncer, pool sizing), and K8s resource behavior, not just surface familiarity. Question 7 (scenario) tests system design at realistic scale (50k events/sec, 99.95% SLO) and leadership with juniors simultaneously, which is appropriate for a senior IC. Opening and behavioural questions (1, 2, 6) probe decision-making judgment and mentorship depth rather than trivia. The closing question (8) is standard but useful. Minor gap: no question directly probes payments-domain concerns such as idempotency keys, double-charge prevention, PCI scope, or financial reconciliation, which slightly reduces domain specificity for a payments company. Overall the set is well-calibrated and would meaningfully differentiate senior candidates."
         }
       ],
-      "ms": 21774
+      "ms": 18580
     },
     {
       "id": "question-011",
@@ -256,22 +256,22 @@
           "mean": 4.8,
           "scores": {
             "relevance": 5,
-            "personalisation": 4,
+            "personalisation": 5,
             "difficulty_fit": 5,
             "coverage": 5,
-            "clarity": 5
+            "clarity": 4
           },
           "reasons": {
-            "relevance": "Every question maps directly to stated requirements: distributed systems (Q1,Q3,Q7), Kafka (Q3,Q5,Q7), PostgreSQL (Q4,Q5,Q7), Kubernetes (Q5), Go (Q3,Q5,Q7), microservice design (Q2,Q7), reliability ownership (Q7,Q8), mentoring (Q6,Q7).",
-            "personalisation": "Q2 probes Priya's specific gRPC skill (not in job description, from resume); Q1 references her multi-stack background; Q5 combines her Kafka+K8s+Go skills; Q7 incorporates gRPC explicitly from her resume. Multiple questions deliberately combine her specific skill set rather than generic prompts.",
-            "difficulty_fit": "All questions are calibrated to senior level: Kafka exactly-once semantics (Q3), full PostgreSQL diagnostic process (Q4), OOM root-cause in distributed context (Q5), architecture + mentoring combo (Q7). No trivially easy questions; none unreasonably beyond senior scope.",
-            "coverage": "Clear distribution: two opening/contextual (Q1,Q2), three technical deep-dives (Q3,Q4,Q5), one behavioural (Q6), one scenario (Q7), one closing (Q8). No near-duplicates despite related themes.",
-            "clarity": "All 8 questions are single-focus and clearly answerable. Q3 and Q7 are slightly longer but each has one clear ask. No multi-part tangles that would confuse a candidate."
+            "relevance": "All questions map directly to stated requirements: microservices design (Q3,Q7), reliability ownership (Q2,Q5), Kafka/PostgreSQL (Q4), Kubernetes (Q5,Q7), mentoring (Q6). No off-role filler.",
+            "personalisation": "Q1 probes the Go+Node.js dual-skill claim, Q3 deliberately pulls in gRPC from resume, Q7 combines Kafka/PostgreSQL/gRPC/Kubernetes/junior mentoring all from candidate's actual profile. Multiple questions target resume specifics.",
+            "difficulty_fit": "Q4 and Q5 require production-level diagnosis knowledge; Q7 demands architectural sequencing with SLO constraints and team management — all appropriate for a 7-year senior. No trivially easy questions.",
+            "coverage": "Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). Eight distinct questions with no near-duplicates across all five categories.",
+            "clarity": "Each question is a single focused prompt. Q7 is multi-part but intentionally scoped as a scenario walkthrough, which is standard practice and clearly framed. All others are crisp single prompts."
           },
           "rubric": "question_bank"
         }
       ],
-      "ms": 24638
+      "ms": 17649
     },
     {
       "id": "question-012",
@@ -282,23 +282,23 @@
       "judge": [
         {
           "type": "pairwise",
-          "outcome": "win",
-          "positionConsistent": true,
+          "outcome": "tie",
+          "positionConsistent": false,
           "rounds": [
             {
               "order": "candidate-first",
               "winner": "A",
-              "reason": "Output A explicitly ties every question to Priya's stated skills (Go, Kafka, PostgreSQL, Kubernetes, gRPC, AWS) and covers distinct categories: opening/background, two technical deep-dives on her exact stack, ops/debugging, behavioural, a holistic scenario, and a closing. Output B invents specific resume details ('payment retry system at Stripe', 'lead of a four-person team') that are not in the candidate profile, making several questions unanswerable or misleading. Output A's technical questions (exactly-once Kafka in Go, PostgreSQL degradation, OOMKill diagnosis) are senior-level and payments-relevant. Output B's technical questions are also good but fewer (only 3 clearly technical), and two opening questions are weak given the fabricated context. On relevance, background use, and reliability of questions, A is clearly stronger."
+              "reason": "Output B references specific details ('Stripe', 'four-person team', 'retried payment requests') not present in the candidate profile, fabricating background. Output A uses only the stated skills (Go, Node.js, PostgreSQL, Kafka, Kubernetes, gRPC) and 7 years experience. A covers more categories (opening x2, technical x3, behavioural, scenario, closing) with senior-level depth and payments relevance. B's questions are more payments-specific but rely on invented facts, making them unusable as written."
             },
             {
               "order": "baseline-first",
-              "winner": "B",
-              "reason": "Output A is stronger on payments-domain specificity (idempotency key storage/expiry, double-entry ledger consistency, card-network settlement reconciliation), which directly serves the 'relevance to the role' criterion. However, A fabricates resume details not provided in the task — 'payment retry system you led at Stripe' and 'lead of a four-person team' — which undermines use-of-candidate-background accuracy and could mislead interviewers. Output B uses only the confirmed skills (Go, Kafka, PostgreSQL, Kubernetes, gRPC) and weaves them together credibly, particularly in Q3 (exactly-once Kafka in Go), Q5 (OOMKilled Go service with Kafka+PostgreSQL), and Q7 (architecture integrating all five technologies with junior mentoring). B's closing question ties directly to stated role expectations. B is weaker on pure payments-domain specificity but covers senior depth and candidate background more faithfully and without fabrication. On balance, B wins on reliability of use-of-background and solid senior-level technical depth, though the margin is narrow."
+              "winner": "A",
+              "reason": "Output A is clearly stronger on 'relevance to the role' (payments company) and 'senior-level depth in domain': questions 3-5 and 7 target payments-specific concepts — idempotency keys, effectively-once Kafka processing for payments, double-entry ledger consistency, and a settlement reconciliation pipeline against card-network files. These are directly tied to the payments domain. Output B's technical questions (Go vs Node.js language choice, Kafka lag, too-many-connections, gRPC service boundary) are competent distributed-systems questions but are generic enough to fit any microservices company; none are payments-specific. On 'use of candidate's background,' A references apparent known facts about Priya (Stripe, leading a four-person team) making questions feel tailored, while B references only listed skills. B's scenario question (Q7) is well-constructed and senior-level, but the overall bank sacrifices payments relevance for breadth. Both cover the same five categories cleanly. For an interview at a payments company, domain specificity is a core criterion, and A dominates there."
             }
           ]
         }
       ],
-      "ms": 43403
+      "ms": 30568
     },
     {
       "id": "question-013",
@@ -307,7 +307,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 53977
+      "ms": 60538
     },
     {
       "id": "answer-001",
@@ -316,7 +316,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 13089
+      "ms": 12824
     },
     {
       "id": "answer-002",
@@ -325,7 +325,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 0
+      "ms": 11904
     },
     {
       "id": "answer-003",
@@ -334,7 +334,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 11870
+      "ms": 12316
     },
     {
       "id": "answer-004",
@@ -343,7 +343,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 6079
+      "ms": 12294
     },
     {
       "id": "answer-005",
@@ -361,7 +361,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 10075
+      "ms": 12171
     },
     {
       "id": "answer-007",
@@ -370,7 +370,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12389
+      "ms": 13364
     },
     {
       "id": "answer-008",
@@ -379,7 +379,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 0
+      "ms": 27
     },
     {
       "id": "answer-009",
@@ -388,7 +388,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12940
+      "ms": 13989
     },
     {
       "id": "answer-010",
@@ -409,21 +409,21 @@
         {
           "type": "rubric",
           "pass": true,
-          "mean": 5,
+          "mean": 4.67,
           "scores": {
             "grade_agreement": 5,
             "justification": 5,
-            "flag_accuracy": 5
+            "flag_accuracy": 4
           },
           "reasons": {
-            "grade_agreement": "Agent scored 2, reference band is 2-4, so inside the band.",
-            "justification": "Agent notes no idempotency keys, no dedup, caching not a valid strategy, and correct definition as the only strength — matches all reference key points.",
-            "flag_accuracy": "Agent flags exactly 'vague' and 'no_examples', matching reference exactly."
+            "grade_agreement": "Agent scored 2, within the reference band of 2-4",
+            "justification": "Catches all key weaknesses: no idempotency keys, no dedup store, caching not a valid strategy, no concrete examples; also notes the correct definition as a minor strength",
+            "flag_accuracy": "vague and no_examples match exactly; overconfident is an extra flag not in reference but reference flags are fully covered"
           },
           "rubric": "answer_evaluation"
         }
       ],
-      "ms": 8978
+      "ms": 11024
     },
     {
       "id": "report-001",
@@ -432,7 +432,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 39400
+      "ms": 42680
     },
     {
       "id": "report-002",
@@ -441,7 +441,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 45238
+      "ms": 47422
     },
     {
       "id": "report-003",
@@ -450,7 +450,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 51367
+      "ms": 44842
     },
     {
       "id": "report-004",
@@ -459,7 +459,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 25635
+      "ms": 39403
     },
     {
       "id": "report-005",
@@ -468,7 +468,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 13795
+      "ms": 41082
     },
     {
       "id": "report-006",
@@ -477,7 +477,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 42264
+      "ms": 39358
     },
     {
       "id": "report-007",
@@ -486,7 +486,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 35843
+      "ms": 39335
     },
     {
       "id": "report-008",
@@ -495,7 +495,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 28469
+      "ms": 34258
     },
     {
       "id": "report-009",
@@ -504,7 +504,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 28469
+      "ms": 34258
     },
     {
       "id": "report-010",
@@ -516,11 +516,11 @@
         {
           "type": "llm_judge",
           "pass": true,
-          "score": 9,
-          "reason": "The narrative is coherent, specific, and clearly references the candidate (Priya Sharma, 7-year backend engineer, Senior Software Engineer title) and the role (requiring Node.js, PostgreSQL, distributed systems). It cites concrete evidence throughout: specific scores (7/10 across five dimensions), specific technical answers (idempotency keys with Redis, event sourcing with Kafka), specific gaps (Node.js and PostgreSQL uncovered), and specific soft skill signals (blameless post-mortem, closing question content). The recommendation ('maybe') is logically derived from the evidence and includes a concrete next step (focused technical assessment). Minor deduction for the slight speculative framing around score uniformity, which is noted as a caution but not fully substantiated."
+          "score": 8,
+          "reason": "The narrative is coherent and well-structured, consistently referencing the candidate by name (Priya Sharma) and tying observations to the specific role context (senior backend engineer, distributed systems). It is specific: it names concrete technologies (Redis idempotency keys, Kafka, event sourcing, PostgreSQL, Node.js), cites exact scores (7/10 across five questions), identifies missing coverage (Node.js and PostgreSQL unmentioned), and names absent technical concepts (exactly-once semantics, transactional outbox, failure-mode analysis). The recommendation and confidence level are explained with clear reasoning. Minor shortcoming: the narrative states 'four required skills' but only two gaps are named, leaving the other two skills unidentified, which is a small coherence gap. Overall it is a strong, specific, role-anchored narrative."
         }
       ],
-      "ms": 12771
+      "ms": 47008
     },
     {
       "id": "report-011",
@@ -540,15 +540,15 @@
             "usefulness": 5
           },
           "reasons": {
-            "evidence": "Nearly every claim cites a specific transcript quote or score: idempotency gap cites 'we used caching — it's about making sure things don't happen twice' with scores 3/2; Kafka gap cites exact quote and scores 3/2; incident strength cites '15-minute EU outage,' blameless post-mortem, canary stage with scores 7/8/9; communication scores cited numerically.",
-            "calibration": "Overall 52/100 and 'maybe' recommendation align with two low-scoring questions (avg ~3-4) and two higher-scoring ones (avg ~7-8). Narrative explicitly connects low distributed-systems scores to the conditional recommendation. No contradictions found.",
-            "balance": "Distinct sections for strengths and gaps of comparable length. Strengths cite communication and incident management with evidence; gaps cite specific transcript failures. Narrative acknowledges both the leadership positives and the technical weaknesses without dismissing either.",
-            "usefulness": "Concrete next steps include a 90-minute focused technical screen on specific topics, a take-home exercise, a targeted reference check question, and a conditional final-round path. Hiring manager has a clear verdict (maybe, contingent on technical screen) and specific actions."
+            "evidence": "Nearly every claim ties to a specific answer: 'payments squad lead of four at Stripe' from Q1, exact quotes from Q2/Q3 ('we used caching', 'Kafka handles that for you with its settings, I think'), scores cited per question, post-mortem and canary stage from Q4.",
+            "calibration": "Overall 'maybe' and narrative align tightly with the per-answer score pattern: high scores on Q1/Q4, low scores on Q2/Q3. No contradiction between evidence and recommendation.",
+            "balance": "Genuine strengths (communication scores of 9, incident ownership) are detailed alongside substantive gaps (idempotency, Kafka deflection). Flags about PostgreSQL and Node.js unevidenced are noted but marked appropriately as 'not surfaced' rather than failures.",
+            "usefulness": "Clear verdict ('maybe'), concrete next steps with specific exercises (idempotent endpoint with PostgreSQL-backed key store, Kafka deep-dive, reference check targeting distributed-systems ownership), and a decision tree if screens pass or fail."
           },
           "rubric": "report"
         }
       ],
-      "ms": 66366
+      "ms": 69063
     },
     {
       "id": "orch-001",
@@ -557,7 +557,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 31881
+      "ms": 41000
     },
     {
       "id": "orch-002",
@@ -566,7 +566,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 32925
+      "ms": 34899
     },
     {
       "id": "orch-003",
@@ -575,7 +575,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 35250
+      "ms": 41300
     },
     {
       "id": "orch-004",
@@ -584,7 +584,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 31978
+      "ms": 32827
     },
     {
       "id": "orch-005",
@@ -593,7 +593,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 32340
+      "ms": 37102
     },
     {
       "id": "orch-006",
@@ -602,7 +602,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 28021
+      "ms": 38287
     },
     {
       "id": "orch-007",
@@ -611,7 +611,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 31527
+      "ms": 37591
     },
     {
       "id": "orch-008",
@@ -620,7 +620,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38267
+      "ms": 48372
     },
     {
       "id": "orch-009",
@@ -632,21 +632,21 @@
         {
           "type": "rubric",
           "pass": true,
-          "mean": 4.33,
+          "mean": 5,
           "scores": {
             "targets_gap": 5,
             "specificity": 5,
-            "neutrality": 3
+            "neutrality": 5
           },
           "reasons": {
-            "targets_gap": "Candidate gave no implementation detail; question directly asks for concrete implementation of idempotency keys and end-to-end flow",
-            "specificity": "Asks for specific mechanism: idempotency keys, retry scenario, storage and checking flow",
-            "neutrality": "Mentions idempotency keys by name which slightly hints at the answer, but framed as hypothetical and not leading toward a specific answer"
+            "targets_gap": "Directly asks for the missing implementation detail — how duplicates were detected and handled",
+            "specificity": "Asks for specific data stored, storage location, and handling logic — concrete checkable details",
+            "neutrality": "Neutral framing, no leading hints about correct answer"
           },
           "rubric": "followup_question"
         }
       ],
-      "ms": 10141
+      "ms": 8792
     },
     {
       "id": "orch-010",
@@ -655,7 +655,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 32448
+      "ms": 33740
     },
     {
       "id": "memory-001",

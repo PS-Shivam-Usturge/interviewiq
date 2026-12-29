@@ -37,6 +37,7 @@ export async function generateQuestionBank({ jdSummary, resumeSummary, difficult
       current_title:    sanitizeInput(resumeSummary.current_title || "", 100),
       years:            resumeSummary.years_total_experience ?? "unknown",
       candidate_skills: list(resumeSummary.skills, 10),
+      achievements:     sanitizeInput(list(resumeSummary.notable_achievements, 4, "; "), 700) || "not stated",
       difficulty:       DIFFICULTIES.includes(difficulty) ? difficulty : "mid",
       interviewer_plan: interviewerPlan,
     }),
