@@ -117,7 +117,7 @@ async function scoreParse(sc) {
     check("JD: nice-to-have kept separate", 1 - wronglyRequired.length / kj.not_required.length, "not listed as required", wronglyRequired.length ? `listed as required: ${wronglyRequired.join(", ")}` : "correct"),
     check("Resume: name", String(cv.candidate_name).trim().toLowerCase() === kr.candidate_name, kr.candidate_name, cv.candidate_name),
     check("Resume: current title", hasAny(cv.current_title, kr.current_title), kr.current_title[0], cv.current_title),
-    check("Resume: years", years >= kr.years[0] && years <= kr.years[1], kr.years.join("–"), cv.years_total_experience),
+    check("Resume: years", years === kr.years, kr.years, cv.years_total_experience),
     ...skillChecks("Resume skills", kr.skills, [...(cv.skills || []), ...(cv.tech_stack || [])], sc.resumeText),
     check("Resume: education", hasAny((cv.education || []).join(" "), kr.education), kr.education[0], (cv.education || []).join("; ")),
   ];

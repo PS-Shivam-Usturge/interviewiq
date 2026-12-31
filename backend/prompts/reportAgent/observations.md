@@ -1,6 +1,6 @@
 <!--
-reportAgent · optional block inserted as {{observations}} when the lead agent recorded concerns
-Variables: {{observation_lines}}
+reportAgent · optional block inserted as {{observations}} when the interviewer agent recorded concerns
+Variables: {{observation_lines}} (numbered)
 -->
-CROSS-QUESTION OBSERVATIONS (recorded by the lead interviewer agent during the interview):
+CONCERNS RECORDED DURING THE INTERVIEW (check each one against the answers and give your verdict in concern_review):
 {{observation_lines}}

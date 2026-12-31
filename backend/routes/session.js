@@ -44,7 +44,7 @@ router.post("/session/:id/answer", answerLimiter, async (req, res) => {
     res.json(result);
   } catch (err) {
     log.error({ err }, "Answer submit error");
-    const status = err.message.includes("not found") ? 404 : 500;
+    const status = err.status || (err.message.includes("not found") ? 404 : 500);
     res.status(status).json({ error: err.message });
   }
 });

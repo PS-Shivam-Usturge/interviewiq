@@ -5,7 +5,7 @@
 
 ## What it is
 
-An agentic AI interviewer. HR uploads a JD + resume; a **lead interviewer agent** (Claude Agent SDK tool loop) plans the interview, delegates to specialist sub-agents, runs a voice interview with the candidate (follow-up / advance / conclude early decisions), and produces an evidence-based hiring report. Built for the L3 AI certification capstone.
+An agentic AI interviewer. HR uploads a JD + resume; code runs the fixed steps, a **lead interviewer agent** (Claude Agent SDK tool loop) runs the voice interview (follow up / move on / end early), a **question agent** adapts the remaining questions, and a **report agent** checks the evidence and writes the hiring report. Built for the L3 AI certification capstone.
 
 ## Stack
 
@@ -20,13 +20,15 @@ An agentic AI interviewer. HR uploads a JD + resume; a **lead interviewer agent*
 
 ## Agents
 
-- **Orchestrator** — `backend/agents/interviewAgent.js`. Three phases, each a `query()` with its own tools:
-  - SETUP: `parse_documents` → `generate_question_bank` (its `focus_areas` + strategy steer the questions)
-  - INTERVIEW (per answer): `evaluate_answer` → one of `request_followup` / `advance_to_next_question` / `conclude_interview_early`, optional `note_cumulative_concern`
-  - REPORT: `generate_final_report` (its assessment is passed to the report writer)
-- **Sub-agents** (single-turn, no tools; contracts in `backend/agents/contracts.js`): `parseAgent`, `questionAgent`, `answerAgent`, `reportAgent`.
+Fixed steps are plain code; an agent loop is used only where the next step depends on what was found.
+
+- **Setup (code)** — `setupInterview()`: parse → `planInterview()` (focus areas + strategy) → `generateQuestionBank()`.
+- **Interviewer agent** — `backend/agents/interviewAgent.js`. After code scores an answer it chooses exactly one of `request_followup` / `advance_to_next_question` / `conclude_interview_early`, plus optional `note_cumulative_concern`. `decisionGate.js` accepts one valid decision and rejects the rest. When advancing it can ask for new questions.
+- **Question agent** — `questionAgent.js` `adaptQuestionBank()`: `read_answer`, `update_questions`. Limits enforced in code.
+- **Report agent** — `reportAgent.js`: `read_full_answer`, `submit_report`. Must give a verdict on every recorded concern.
+- **Single model calls** (no decisions to make): `parseAgent`, `answerAgent`, planning, first question bank. Contracts in `contracts.js`; shared tool loop in `agentLoop.js`.
 - **Context engineering** — `backend/agents/interviewMemory.js`: compact per-turn decisions, compaction after 6 turns, plan + concerns never dropped, pending follow-up tracked. Plus SDK session resume across turns (`sessions.agent_session_id`).
-- **Prompts** — `backend/prompts/`: Markdown templates per agent; `system.md` (role, rules, output format; orchestrator also has the per-phase tool policy) + `*.user.md` templates with `{{placeholders}}` filled by `render()`.
+- **Prompts** — `backend/prompts/`: Markdown templates per agent; `system.md` (role, rules, output format, and how to decide for agents with tools) + `*.user.md` templates with `{{placeholders}}` filled by `render()`.
 - **Least privilege** — `backend/agentClient.js`: `tools: []`, `settingSources: []`, `strictMcpConfig`, per-phase `allowedTools`, deny-by-default `canUseTool`, timeout + retry, safe fallbacks.
 
 ## Access
@@ -35,7 +37,7 @@ Web UI (setup, candidate interview, live monitor, report, trace) · REST API (`/
 
 ## Evals
 
-`evals/` — 56 cases across all agents + orchestrator decisions; LLM-as-judge (rubric, reference-guided, pairwise with A/B swap); quality gates: pass rate ≥80% and no regressions vs `evals/baseline.json`. Run from `backend/`: `npm run eval`, `npm run eval:quick`, `npm run eval:baseline`. Results: `evals/results/results.json` + `report.md`.
+`evals/` — 95 cases: every agent, the interviewer's decisions, and 23 scripted tests of the orchestration rules (no model calls); LLM-as-judge (rubric, reference-guided, pairwise with A/B swap); quality gates: pass rate ≥80% and no regressions vs `evals/baseline.json`. Run from `backend/`: `npm run eval`, `npm run eval:quick`, `npm run eval:baseline`. Results: `evals/results/results.json` + `report.md`.
 
 ## Run
 

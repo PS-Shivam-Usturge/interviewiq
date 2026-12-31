@@ -28,6 +28,18 @@ export const RUBRICS = {
     },
   },
 
+  adaptation: {
+    title: "Adapted interview questions",
+    passMean: 3.5,
+    minCriterion: 2,
+    criteria: {
+      responsive:  { what: "The changes respond to what the candidate's answers actually showed.", anchors: { 1: "Unrelated to the answers", 3: "Loosely related", 5: "Each change follows directly from the answers" } },
+      level:       { what: "Difficulty moves the right way: harder or new ground after clear strength, more basic after clear weakness.", anchors: { 1: "Wrong direction", 3: "Mostly suitable", 5: "Exactly the right level for this candidate" } },
+      information: { what: "The remaining questions will tell the interviewer more than the original ones would have.", anchors: { 1: "Less useful than before", 3: "About the same", 5: "Clearly more useful" } },
+      clarity:     { what: "New questions ask one clear, neutral thing and do not repeat earlier questions.", anchors: { 1: "Confusing, leading or repeated", 3: "Mostly clear", 5: "Clear, neutral and new" } },
+    },
+  },
+
   report: {
     title: "Eligibility report quality",
     passMean: 3.5,

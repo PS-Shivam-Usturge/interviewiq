@@ -17,13 +17,23 @@ const score100 = clampedScore(100);
 const strList = z.array(z.coerce.string()).catch([]);
 
 export const CONTRACTS = {
+  planInterview: {
+    file: "backend/agents/interviewAgent.js",
+    responsibility: "Choose 3-5 focus areas and a strategy for this candidate and role.",
+    outOfScope: "Does not write questions.",
+    tools: [],
+    handoffIn: "Setup code calls it once, after parsing.",
+    handoffOut: "focus_areas + strategy are passed to generateQuestionBank() and kept in interview memory.",
+    outputSchema: z.looseObject({ focus_areas: strList, strategy: z.coerce.string().catch("") }),
+  },
+
   parseAgent: {
     file: "backend/agents/parseAgent.js",
     responsibility: "Turn raw JD and resume text into structured JSON summaries.",
     outOfScope: "Does not judge the candidate, score anything or generate questions.",
     tools: [],
-    handoffIn: "Orchestrator SETUP phase calls parse_documents when summaries are missing or empty.",
-    handoffOut: "Returns jd.role_title + required_skills and resume.candidate_name + skills; orchestrator then plans the interview.",
+    handoffIn: "Called by /api/parse, or by setup code when summaries are missing or empty.",
+    handoffOut: "Returns jd.role_title + required_skills and resume.candidate_name + skills; setup code then plans the interview.",
     outputSchema: {
       jd: z.looseObject({
         role_title:      z.coerce.string().catch("the role"),
@@ -41,11 +51,11 @@ export const CONTRACTS = {
 
   questionAgent: {
     file: "backend/agents/questionAgent.js",
-    responsibility: "Write the 8-question bank, steered by the orchestrator's focus areas and strategy.",
-    outOfScope: "Does not evaluate answers or decide interview flow.",
-    tools: [],
-    handoffIn: "Orchestrator SETUP phase calls generate_question_bank after parsing, passing focus_areas + reasoning.",
-    handoffOut: "Returns ≥1 question, each with category + question text; the session becomes active.",
+    responsibility: "Write the 8-question bank from the interview plan, and adapt the unasked questions during the interview.",
+    outOfScope: "Does not evaluate answers, follow up or end the interview.",
+    tools: ["read_answer", "update_questions"],
+    handoffIn: "Setup code asks for the bank; later the interviewer agent asks for changes with adapt_upcoming + adapt_brief.",
+    handoffOut: "Returns ≥1 question, each with category + question text. Adapting never changes asked questions, the closing question, or the number of questions.",
     outputSchema: z.array(z.looseObject({
       id:       z.coerce.string().catch(""),
       category: z.coerce.string().catch("technical"),
@@ -59,8 +69,8 @@ export const CONTRACTS = {
     responsibility: "Score one answer (technical / communication / depth) and raise flags.",
     outOfScope: "Does not choose follow-up vs advance — that decision belongs to the orchestrator.",
     tools: [],
-    handoffIn: "Called once per submitted answer, before the orchestrator's decision loop.",
-    handoffOut: "Returns numeric scores 0-10 + flags[]; the orchestrator reads them via evaluate_answer.",
+    handoffIn: "Called by code once per submitted answer, before the interviewer agent decides.",
+    handoffOut: "Returns numeric scores 0-10 + flags[], which are included in the interviewer agent's prompt.",
     outputSchema: z.looseObject({
       score_technical:     score10,
       score_communication: score10,
@@ -75,10 +85,10 @@ export const CONTRACTS = {
 
   reportAgent: {
     file: "backend/agents/reportAgent.js",
-    responsibility: "Write the final eligibility report from all scored answers, observations and the orchestrator's assessment.",
+    responsibility: "Check the evidence and write the final eligibility report, with a verdict on every recorded concern.",
     outOfScope: "Does not re-score individual answers or contact the candidate.",
-    tools: [],
-    handoffIn: "Orchestrator REPORT phase calls generate_final_report once the session is completed.",
+    tools: ["read_full_answer", "submit_report"],
+    handoffIn: "Code starts it once the session is completed.",
     handoffOut: "Returns overall_score 0-100 + recommendation in {strong_hire, hire, maybe, no_hire}; cached in the reports table.",
     outputSchema: z.looseObject({
       overall_score:  score100,

@@ -14,7 +14,7 @@ const now = () => Math.floor(Date.now() / 1000);
 
 // ── startSession ──────────────────────────────────────────────────────────────
 // Called by POST /api/session/start
-// The agent drives document parsing + question generation, then returns the first question.
+// Setup is a fixed sequence (parse → plan → write questions); returns the first question.
 
 export async function startSession({ jdText, resumeText, jdSummary, resumeSummary, difficulty }) {
   // Create the session immediately so we have an ID for the agent
@@ -26,23 +26,22 @@ export async function startSession({ jdText, resumeText, jdSummary, resumeSummar
     difficulty,
   });
 
-  log.info({ sessionId }, "Agent starting session");
+  log.info({ sessionId }, "Starting session");
 
-  // Hand off to the interview agent — it reasons about the candidate and generates questions
   const result = await setupInterview({
     sessionId,
     jdText,
     resumeText,
-    jdSummary,       // pre-parsed by /api/parse (agent reuses, no duplicate LLM call)
+    jdSummary,       // pre-parsed by /api/parse (reused, no duplicate LLM call)
     resumeSummary,
     difficulty,
   });
 
   if (!result.questionBank?.length) {
-    throw new Error("Agent failed to generate question bank");
+    throw new Error("Failed to generate question bank");
   }
 
-  // Persist the agent's work
+  // Persist the setup result
   await updateParsedSummaries(
     sessionId,
     result.jdSummary,
@@ -51,32 +50,21 @@ export async function startSession({ jdText, resumeText, jdSummary, resumeSummar
   );
   await saveQuestionBank(sessionId, result.questionBank);
   await saveInterviewMemory(sessionId, result.memory);
-  await saveAgentSessionId(sessionId, result.agentSessionId);
 
-  // Persist agent setup trace
+  // Persist setup trace
   const setupTrace = [
     { time: now(), phase: "setup", event: "session_started",
       candidate: result.resumeSummary?.candidate_name || "Candidate",
       role: result.jdSummary?.role_title || "Unknown role",
       difficulty, totalQuestions: result.questionBank.length },
-    ...(result.toolEvents || []).map(ev => ({
-      time: now(), phase: "setup", event: "tool_call",
-      tool: ev.tool, reasoning: ev.reasoning || "",
-      focusAreas: ev.focusAreas || [],
-    })),
+    { time: now(), phase: "setup", event: "interview_plan",
+      focusAreas: result.plan.focusAreas, reasoning: result.plan.strategy },
   ];
   await appendTrace(sessionId, setupTrace);
 
   const candidateName = result.resumeSummary?.candidate_name || "Candidate";
 
-  log.info({ sessionId, candidateName, questions: result.questionBank.length }, "Agent ready");
-  if (result.agentSummary) {
-    log.info({ sessionId, notes: result.agentSummary.slice(0, 120) }, "Agent setup notes");
-  }
-
-  for (const ev of result.toolEvents || []) {
-    log.info({ tool: ev.tool, reasoning: (ev.reasoning || "").slice(0, 80) }, "Setup tool called");
-  }
+  log.info({ sessionId, candidateName, questions: result.questionBank.length }, "Interview ready");
 
   return {
     sessionId,
@@ -86,32 +74,48 @@ export async function startSession({ jdText, resumeText, jdSummary, resumeSummar
     currentQuestion: result.questionBank[0],
     status: "active",
     agentSetup: {
-      // SDK reports MCP tools as mcp__interview_tools__<name>
-      focusAreas:   result.toolEvents?.find(e => e.tool.endsWith("generate_question_bank"))?.focusAreas || [],
-      agentSummary: result.agentSummary,
-      toolEvents:   result.toolEvents,
+      focusAreas: result.plan.focusAreas,
+      strategy:   result.plan.strategy,
     },
   };
 }
 
 // ── submitAnswer ──────────────────────────────────────────────────────────────
 // Called by POST /api/session/:id/answer
-// The agent evaluates the answer and decides: follow-up or advance.
+// The answer is scored, then the interviewer agent decides: follow up, move on or end early.
 
-export async function submitAnswer({ sessionId, transcript }) {
+// One answer at a time per session, so one answer can never lead to two decisions.
+// The same answer sent twice (a double click or a network retry) shares one result;
+// a different answer while one is being processed is refused.
+const answersInFlight = new Map();
+
+export function submitAnswer({ sessionId, transcript }, deps) {
+  const current = answersInFlight.get(sessionId);
+  if (current) {
+    return current.transcript === transcript
+      ? current.job
+      : Promise.reject(Object.assign(new Error("The previous answer is still being processed"), { status: 409 }));
+  }
+  const job = handleAnswer({ sessionId, transcript }, deps).finally(() => answersInFlight.delete(sessionId));
+  answersInFlight.set(sessionId, { transcript, job });
+  return job;
+}
+
+// deps is only used by the eval suite, to replace the model with a scripted one.
+async function handleAnswer({ sessionId, transcript }, deps = {}) {
   const session = await getSession(sessionId);
   if (!session) throw new Error("Session not found");
   if (session.status === "completed") throw new Error("Interview already completed");
 
-  const questions       = session.question_bank;
+  let   questions       = session.question_bank;
   const currentIndex    = session.current_question_index;
   const currentQuestion = questions[currentIndex];
 
   if (!currentQuestion) throw new Error("No current question found");
 
-  log.info({ sessionId, questionIndex: currentIndex, category: currentQuestion.category }, "Agent evaluating answer");
+  log.info({ sessionId, questionIndex: currentIndex, category: currentQuestion.category }, "Evaluating answer");
 
-  const result = await processAnswer({ sessionId, session, transcript });
+  const result = await processAnswer({ sessionId, session, transcript, ...deps });
 
   const { evaluation, decision, observations } = result;
 
@@ -124,6 +128,13 @@ export async function submitAnswer({ sessionId, transcript }) {
   if (observations?.length) {
     await appendAgentObservations(sessionId, observations);
     log.info({ sessionId, count: observations.length }, "Saved cumulative observations");
+  }
+
+  // Persist the upcoming questions if the question agent changed them
+  if (result.adaptation?.changes.length) {
+    questions = result.questionBank;
+    await saveQuestionBank(sessionId, questions);
+    log.info({ sessionId, changes: result.adaptation.changes.length }, "Upcoming questions adapted");
   }
 
   // Persist carried-forward state for the next turn (context engineering + SDK session)
@@ -213,8 +224,19 @@ export async function submitAnswer({ sessionId, transcript }) {
       severity:    obs.severity,
       observation: obs.observation,
     })),
+    ...(result.rejectedDecisions || []).map(r => ({
+      time: now(), phase: "interview", event: "decision_rejected",
+      questionIndex: currentIndex, action: r.action, reasoning: r.reason,
+    })),
+    ...(result.adaptation ? [{ time: now(), phase: "interview", event: "adaptation",
+      questionIndex: currentIndex,
+      brief:   decision.adapt?.brief || "",
+      changes: result.adaptation.changes,
+      kept:    result.adaptation.kept,
+      error:   result.adaptation.error,
+    }] : []),
     ...(isComplete ? [{ time: now(), phase: "interview", event: "session_complete",
-      answeredCount: nextIndex, concludedEarly: decision.action === "conclude_early" }] : []),
+      answeredCount: decision.action === "conclude_early" ? currentIndex + 1 : nextIndex, concludedEarly: decision.action === "conclude_early" }] : []),
   ];
   await appendTrace(sessionId, answerTrace);
 
@@ -239,6 +261,8 @@ export async function submitAnswer({ sessionId, transcript }) {
       preliminaryVerdict: decision.preliminary_verdict || null,
       followUpQuestion:   decision.action === "followup" ? decision.followUpQuestion : null,
       observations:       observations || [],
+      rejectedDecisions:  result.rejectedDecisions || [],
+      adaptedQuestions:   result.adaptation?.changes || [],
       toolEvents:         result.toolEvents,
     },
     isFollowUp,
@@ -247,7 +271,7 @@ export async function submitAnswer({ sessionId, transcript }) {
     nextQuestion,
     nextIndex,
     progress: {
-      current: nextIndex + 1,
+      current: Math.min(nextIndex + 1, questions.length),
       total:   questions.length,
       percent: Math.round((nextIndex / questions.length) * 100),
     },
@@ -300,6 +324,7 @@ async function loadOrGenerateReport(sessionId) {
       time: now(), phase: "report", event: "tool_call",
       tool: ev.tool, reasoning: ev.reasoning || "", focusAreas: [],
     })),
+    ...(result.concernReview?.length ? [{ time: now(), phase: "report", event: "concern_review", concerns: result.concernReview }] : []),
     { time: now(), phase: "report", event: "report_generated",
       recommendation: result.report.recommendation,
       overallScore:   result.report.overall_score,
@@ -336,7 +361,7 @@ export async function getSessionState(sessionId) {
     currentQuestion,
     answeredCount:  answers.length,
     progress: {
-      current: session.current_question_index + 1,
+      current: Math.min(session.current_question_index + 1, session.total_questions),
       total:   session.total_questions,
       percent: session.total_questions > 0
         ? Math.round((session.current_question_index / session.total_questions) * 100)

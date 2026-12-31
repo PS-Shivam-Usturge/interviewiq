@@ -86,4 +86,19 @@ export default [
     input: { text: fix("resume-strong-swe.txt") },
     assertions: [{ type: "field_exists", field: "current_title" }],
   },
+
+  {
+    id: "parse-011",
+    description: "Resume that states its years of experience → uses the stated number, not the job dates",
+    agent: "parseAgent", fn: "summariseResume",
+    input: { text: fix("scorecard/resume-dotnet-dev.txt") },
+    assertions: [{ type: "field_equals", field: "years_total_experience", value: 5 }],
+  },
+  {
+    id: "parse-012",
+    description: "Resume without a stated total → works out the years from the job dates",
+    agent: "parseAgent", fn: "summariseResume",
+    input: { text: "Dana Cole\nSoftware Developer\n\nEXPERIENCE\nSoftware Developer, Northline Systems (January 2018 - January 2022)\n- Built internal tools in Java and Spring Boot\nJunior Developer, Fernway Labs (January 2016 - January 2018)\n- Maintained a PHP web shop\n\nEDUCATION\nBSc Computer Science, 2015\n\nSKILLS\nJava, Spring Boot, PHP, MySQL" },
+    assertions: [{ type: "number_between", field: "years_total_experience", min: 6, max: 6 }],
+  },
 ];

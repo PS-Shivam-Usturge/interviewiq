@@ -1,22 +1,22 @@
 {
-  "runAt": "2026-12-29T14:09:12.180Z",
+  "runAt": "2026-12-31T05:47:01.719Z",
   "provider": "claude-agent-sdk",
   "filter": "all",
   "judge": true,
   "summary": {
-    "total": 56,
-    "passed": 56,
+    "total": 95,
+    "passed": 95,
     "passRate": 1
   },
   "byAgent": {
     "parseAgent": {
-      "total": 10,
-      "passed": 10,
+      "total": 12,
+      "passed": 12,
       "passRate": 1
     },
     "questionAgent": {
-      "total": 13,
-      "passed": 13,
+      "total": 16,
+      "passed": 16,
       "passRate": 1
     },
     "answerAgent": {
@@ -25,18 +25,23 @@
       "passRate": 1
     },
     "reportAgent": {
-      "total": 11,
-      "passed": 11,
+      "total": 13,
+      "passed": 13,
       "passRate": 1
     },
     "orchestrator": {
-      "total": 10,
-      "passed": 10,
+      "total": 19,
+      "passed": 19,
       "passRate": 1
     },
     "interviewMemory": {
       "total": 1,
       "passed": 1,
+      "passRate": 1
+    },
+    "interviewRules": {
+      "total": 23,
+      "passed": 23,
       "passRate": 1
     }
   },
@@ -47,7 +52,7 @@
       "ok": true
     },
     "regression": {
-      "baseline": "2026-10-09T10:26:56.756Z",
+      "baseline": "2026-12-31T05:17:50.930Z",
       "regressions": 0,
       "ok": true
     }
@@ -63,7 +68,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12322
+      "ms": 23315
     },
     {
       "id": "parse-002",
@@ -72,7 +77,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12295
+      "ms": 20705
     },
     {
       "id": "parse-003",
@@ -81,7 +86,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12295
+      "ms": 20705
     },
     {
       "id": "parse-004",
@@ -90,7 +95,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12295
+      "ms": 20704
     },
     {
       "id": "parse-005",
@@ -99,7 +104,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 14111
+      "ms": 26829
     },
     {
       "id": "parse-006",
@@ -108,7 +113,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 1816
+      "ms": 6125
     },
     {
       "id": "parse-007",
@@ -117,7 +122,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 1817
+      "ms": 6125
     },
     {
       "id": "parse-008",
@@ -126,7 +131,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 16057
+      "ms": 24804
     },
     {
       "id": "parse-009",
@@ -135,7 +140,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 9633
+      "ms": 19321
     },
     {
       "id": "parse-010",
@@ -144,7 +149,25 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 40
+      "ms": 5838
+    },
+    {
+      "id": "parse-011",
+      "agent": "parseAgent",
+      "description": "Resume that states its years of experience → uses the stated number, not the job dates",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 25614
+    },
+    {
+      "id": "parse-012",
+      "agent": "parseAgent",
+      "description": "Resume without a stated total → works out the years from the job dates",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 23067
     },
     {
       "id": "question-001",
@@ -153,7 +176,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 52974
+      "ms": 63967
     },
     {
       "id": "question-002",
@@ -162,7 +185,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 52935
+      "ms": 54874
     },
     {
       "id": "question-003",
@@ -171,7 +194,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 52934
+      "ms": 51126
     },
     {
       "id": "question-004",
@@ -180,7 +203,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 45131
+      "ms": 44191
     },
     {
       "id": "question-005",
@@ -189,7 +212,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38734
+      "ms": 44090
     },
     {
       "id": "question-006",
@@ -198,7 +221,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 20
+      "ms": 3835
     },
     {
       "id": "question-007",
@@ -207,7 +230,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 20
+      "ms": 3835
     },
     {
       "id": "question-008",
@@ -216,7 +239,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 57137
+      "ms": 61565
     },
     {
       "id": "question-009",
@@ -225,7 +248,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 11
+      "ms": 2166
     },
     {
       "id": "question-010",
@@ -238,10 +261,10 @@
           "type": "llm_judge",
           "pass": true,
           "score": 9,
-          "reason": "All eight questions are directly relevant to backend engineering and distributed systems, with strong payments/fintech alignment. Technical questions (3–5) explicitly target gRPC, Kafka, PostgreSQL, Go, Node.js, and Kubernetes — the core stack for a fintech payments platform. Question 4 (Kafka consumer lag during peak traffic without losing/duplicating events) and Question 5 (PostgreSQL connection exhaustion in Kubernetes) are appropriately senior-level: they require knowledge of consumer group mechanics, idempotency, connection pooling (pgBouncer, pool sizing), and K8s resource behavior, not just surface familiarity. Question 7 (scenario) tests system design at realistic scale (50k events/sec, 99.95% SLO) and leadership with juniors simultaneously, which is appropriate for a senior IC. Opening and behavioural questions (1, 2, 6) probe decision-making judgment and mentorship depth rather than trivia. The closing question (8) is standard but useful. Minor gap: no question directly probes payments-domain concerns such as idempotency keys, double-charge prevention, PCI scope, or financial reconciliation, which slightly reduces domain specificity for a payments company. Overall the set is well-calibrated and would meaningfully differentiate senior candidates."
+          "reason": "All 8 questions are directly relevant to the stated role (Senior SWE at fintech payments company). Technical questions explicitly target the candidate's declared stack (Kafka, Go, PostgreSQL) and probe senior-level depth: Kafka consumer group partitioning strategy (Q3), Go concurrency pitfalls and worker pool design (Q4), and PostgreSQL lock contention at scale (Q5) are all legitimately hard, domain-appropriate problems a payments backend engineer would face. The scenario question (Q7) combines all three domains under a realistic launch-pressure situation, which is appropriately complex for senior-level assessment. Behavioural and closing questions cover mentorship and self-awareness, standard for senior roles. Minor gap: no question directly addresses payments-specific concerns such as idempotency, double-spend prevention, settlement flows, or PCI compliance — which are core to fintech payments and would have pushed the score to 10. The distributed systems and backend engineering coverage is otherwise strong and calibrated correctly for a senior engineer."
         }
       ],
-      "ms": 18580
+      "ms": 25514
     },
     {
       "id": "question-011",
@@ -262,16 +285,16 @@
             "clarity": 4
           },
           "reasons": {
-            "relevance": "All questions map directly to stated requirements: microservices design (Q3,Q7), reliability ownership (Q2,Q5), Kafka/PostgreSQL (Q4), Kubernetes (Q5,Q7), mentoring (Q6). No off-role filler.",
-            "personalisation": "Q1 probes the Go+Node.js dual-skill claim, Q3 deliberately pulls in gRPC from resume, Q7 combines Kafka/PostgreSQL/gRPC/Kubernetes/junior mentoring all from candidate's actual profile. Multiple questions target resume specifics.",
-            "difficulty_fit": "Q4 and Q5 require production-level diagnosis knowledge; Q7 demands architectural sequencing with SLO constraints and team management — all appropriate for a 7-year senior. No trivially easy questions.",
-            "coverage": "Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). Eight distinct questions with no near-duplicates across all five categories.",
-            "clarity": "Each question is a single focused prompt. Q7 is multi-part but intentionally scoped as a scenario walkthrough, which is standard practice and clearly framed. All others are crisp single prompts."
+            "relevance": "All questions map to stated requirements: distributed systems (Q1,Q7), Kafka (Q3,Q7), Go (Q4,Q7), PostgreSQL (Q5,Q7), mentoring (Q6), microservices/reliability (Q7). No off-role filler.",
+            "personalisation": "Q2 references her tenure and stack overlap; Q3,Q4 explicitly call out her Kafka and Go experience; Q5 probes PostgreSQL claim; Q7 integrates Go+Kafka+PostgreSQL+reliability in one scenario. Multiple questions deliberately probe resume claims.",
+            "difficulty_fit": "Questions assume production ownership (Q1), require nuanced design knowledge (Q3 ordering semantics, Q4 goroutine patterns, Q5 lock contention diagnosis) and cross-cutting scenario judgment (Q7). Consistently senior-calibrated, not trivial definitions.",
+            "coverage": "Clear category tags: 2 opening, 3 technical, 1 behavioural, 1 scenario, 1 closing. No near-duplicates despite Kafka appearing in Q3 and Q7 (different angles). All five required categories present.",
+            "clarity": "Each question is a single prompt with a clear answerable focus. Q4 offers an alternative path ('or if not') which is helpful but slightly compound; otherwise all are crisp and unambiguous."
           },
           "rubric": "question_bank"
         }
       ],
-      "ms": 17649
+      "ms": 32137
     },
     {
       "id": "question-012",
@@ -288,17 +311,17 @@
             {
               "order": "candidate-first",
               "winner": "A",
-              "reason": "Output B references specific details ('Stripe', 'four-person team', 'retried payment requests') not present in the candidate profile, fabricating background. Output A uses only the stated skills (Go, Node.js, PostgreSQL, Kafka, Kubernetes, gRPC) and 7 years experience. A covers more categories (opening x2, technical x3, behavioural, scenario, closing) with senior-level depth and payments relevance. B's questions are more payments-specific but rely on invented facts, making them unusable as written."
+              "reason": "Output A uses the candidate's actual skills (Go, Kafka, PostgreSQL, Kubernetes, gRPC, AWS) explicitly in multiple questions and constructs realistic, senior-level scenarios grounded in those skills. It covers distinct categories: opening/motivation, technical depth (Kafka ordering, Go concurrency, PostgreSQL at scale), behavioural (mentoring), scenario (incident + team dynamic), and closing reflection. Output B assumes specific resume details (Stripe, a payment retry system, a four-person team) that are not provided in the task brief, making several questions potentially invalid or inapplicable. B's questions are also less technically developed — e.g. 'How did you guarantee idempotency' is a good question but lacks the depth and context-grounding of A's equivalents. A better satisfies relevance, use of candidate background (from stated skills), senior-level depth, and category coverage."
             },
             {
               "order": "baseline-first",
               "winner": "A",
-              "reason": "Output A is clearly stronger on 'relevance to the role' (payments company) and 'senior-level depth in domain': questions 3-5 and 7 target payments-specific concepts — idempotency keys, effectively-once Kafka processing for payments, double-entry ledger consistency, and a settlement reconciliation pipeline against card-network files. These are directly tied to the payments domain. Output B's technical questions (Go vs Node.js language choice, Kafka lag, too-many-connections, gRPC service boundary) are competent distributed-systems questions but are generic enough to fit any microservices company; none are payments-specific. On 'use of candidate's background,' A references apparent known facts about Priya (Stripe, leading a four-person team) making questions feel tailored, while B references only listed skills. B's scenario question (Q7) is well-constructed and senior-level, but the overall bank sacrifices payments relevance for breadth. Both cover the same five categories cleanly. For an interview at a payments company, domain specificity is a core criterion, and A dominates there."
+              "reason": "Output A is tightly payments-specific (idempotency keys, double-entry ledger, settlement reconciliation, card-network files) and directly references the candidate's background (Stripe, lead of four-person team). Output B is more generic distributed-systems questions that could apply to any senior engineer at any company; only Q3/Q4/Q5 leverage the stated skills, and the payments domain barely appears. On criteria: relevance to payments role favors A strongly; use of candidate background favors A (specific Stripe reference, team lead context); senior-level depth is comparable; category coverage is similar; clarity is similar. A better satisfies the stated criteria."
             }
           ]
         }
       ],
-      "ms": 30568
+      "ms": 50569
     },
     {
       "id": "question-013",
@@ -307,7 +330,72 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 60538
+      "ms": 72037
+    },
+    {
+      "id": "question-014",
+      "agent": "questionAgent",
+      "description": "Adapt: strong candidate → harder or new questions, structure kept",
+      "pass": true,
+      "failures": [],
+      "judge": [
+        {
+          "type": "rubric",
+          "pass": true,
+          "mean": 5,
+          "scores": {
+            "responsive": 5,
+            "level": 5,
+            "information": 5,
+            "clarity": 5
+          },
+          "reasons": {
+            "responsive": "The original Q1 asked what a consumer group is — basic definitional. The candidate already demonstrated deep Kafka knowledge (transactional producers, idempotent consumers, cooperative rebalancing, lag tuning). The replacement directly builds on what they showed, asking about exactly-once semantics end-to-end and failure modes.",
+            "level": "Candidate scored 10/10 on Kafka and already mentioned transactional producers and idempotent consumers. The new question probes exactly-once guarantees and failure modes — harder and more specific, correct direction.",
+            "information": "Original question would have revealed nothing new given the candidate's answers. New question probes failure modes and integration with PostgreSQL which hasn't been covered and is relevant to the target role (settlement at scale).",
+            "clarity": "The new question asks one clear technical thing: how to achieve exactly-once semantics end-to-end and what failure modes remain. It is neutral and does not repeat anything asked before."
+          },
+          "rubric": "adaptation"
+        }
+      ],
+      "ms": 50325
+    },
+    {
+      "id": "question-015",
+      "agent": "questionAgent",
+      "description": "Adapt: candidate lacks the basics → easier or more basic questions, structure kept",
+      "pass": true,
+      "failures": [],
+      "judge": [
+        {
+          "type": "rubric",
+          "pass": true,
+          "mean": 5,
+          "scores": {
+            "responsive": 5,
+            "level": 5,
+            "information": 5,
+            "clarity": 5
+          },
+          "reasons": {
+            "responsive": "Kafka question replaced with 'why use a queue vs HTTP' directly addressing candidate's admission of not knowing Kafka; PostgreSQL scaling replaced with basic transaction atomicity question addressing weak DB knowledge shown by 'simple selects and inserts'.",
+            "level": "Both replacements step back to foundational concepts appropriate for a candidate scoring 2-4/10 on relevant questions. Consumer groups and 10x write scaling were too advanced; replacements test basic concepts the candidate may actually handle.",
+            "information": "New questions probe whether candidate understands async messaging fundamentals and DB transactions—gaps clearly exposed in answers. Original questions would likely yield uninformative 'I don't know' responses; new ones can distinguish partial from zero knowledge.",
+            "clarity": "Each new question asks one clear thing, is neutrally framed, and does not repeat prior questions. No leading language detected."
+          },
+          "rubric": "adaptation"
+        }
+      ],
+      "ms": 59429
+    },
+    {
+      "id": "question-016",
+      "agent": "questionAgent",
+      "description": "Adapt: the questions already fit → the agent decides to keep them",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 27608
     },
     {
       "id": "answer-001",
@@ -316,7 +404,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12824
+      "ms": 23637
     },
     {
       "id": "answer-002",
@@ -325,7 +413,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 11904
+      "ms": 9330
     },
     {
       "id": "answer-003",
@@ -334,7 +422,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12316
+      "ms": 23477
     },
     {
       "id": "answer-004",
@@ -343,7 +431,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12294
+      "ms": 18973
     },
     {
       "id": "answer-005",
@@ -352,7 +440,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 0
+      "ms": 2584
     },
     {
       "id": "answer-006",
@@ -361,7 +449,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 12171
+      "ms": 23150
     },
     {
       "id": "answer-007",
@@ -370,7 +458,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 13364
+      "ms": 25617
     },
     {
       "id": "answer-008",
@@ -379,7 +467,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 27
+      "ms": 0
     },
     {
       "id": "answer-009",
@@ -388,7 +476,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 13989
+      "ms": 23165
     },
     {
       "id": "answer-010",
@@ -397,7 +485,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 0
+      "ms": 2808
     },
     {
       "id": "answer-011",
@@ -417,13 +505,13 @@
           },
           "reasons": {
             "grade_agreement": "Agent scored 2, within the reference band of 2-4",
-            "justification": "Catches all key weaknesses: no idempotency keys, no dedup store, caching not a valid strategy, no concrete examples; also notes the correct definition as a minor strength",
-            "flag_accuracy": "vague and no_examples match exactly; overconfident is an extra flag not in reference but reference flags are fully covered"
+            "justification": "Agent identifies no concrete mechanism, no examples, 'caching' not an idempotency strategy, and notes the correct definition as a strength implicitly by calling it 'surface-level'",
+            "flag_accuracy": "Agent flags 'vague' and 'no_examples' matching reference exactly; 'overconfident' is an extra flag not in reference but not wrong"
           },
           "rubric": "answer_evaluation"
         }
       ],
-      "ms": 11024
+      "ms": 21676
     },
     {
       "id": "report-001",
@@ -432,7 +520,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 42680
+      "ms": 72776
     },
     {
       "id": "report-002",
@@ -441,7 +529,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 47422
+      "ms": 102873
     },
     {
       "id": "report-003",
@@ -450,7 +538,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 44842
+      "ms": 61060
     },
     {
       "id": "report-004",
@@ -459,7 +547,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 39403
+      "ms": 58003
     },
     {
       "id": "report-005",
@@ -468,7 +556,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 41082
+      "ms": 51802
     },
     {
       "id": "report-006",
@@ -477,7 +565,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 39358
+      "ms": 64066
     },
     {
       "id": "report-007",
@@ -486,7 +574,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 39335
+      "ms": 61961
     },
     {
       "id": "report-008",
@@ -495,7 +583,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 34258
+      "ms": 61960
     },
     {
       "id": "report-009",
@@ -504,7 +592,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 34258
+      "ms": 61960
     },
     {
       "id": "report-010",
@@ -517,10 +605,10 @@
           "type": "llm_judge",
           "pass": true,
           "score": 8,
-          "reason": "The narrative is coherent and well-structured, consistently referencing the candidate by name (Priya Sharma) and tying observations to the specific role context (senior backend engineer, distributed systems). It is specific: it names concrete technologies (Redis idempotency keys, Kafka, event sourcing, PostgreSQL, Node.js), cites exact scores (7/10 across five questions), identifies missing coverage (Node.js and PostgreSQL unmentioned), and names absent technical concepts (exactly-once semantics, transactional outbox, failure-mode analysis). The recommendation and confidence level are explained with clear reasoning. Minor shortcoming: the narrative states 'four required skills' but only two gaps are named, leaving the other two skills unidentified, which is a small coherence gap. Overall it is a strong, specific, role-anchored narrative."
+          "reason": "The narrative is coherent, well-structured, and consistently references the candidate (Priya Sharma) and role (Senior Software Engineer, backend). It is specific in citing interview answers by question number (Q2-Q5), naming technologies (Redis, Kafka, PostgreSQL, Node.js), and identifying concrete gaps (no evidence of Node.js or PostgreSQL). The recommendation is clearly reasoned and qualified. Minor deductions: the uniform 7.0 scores and single-sentence answers are noted as a data quality issue, which slightly limits the depth of evidence the narrative can draw on, but the narrative handles this transparently rather than overclaiming."
         }
       ],
-      "ms": 47008
+      "ms": 51807
     },
     {
       "id": "report-011",
@@ -540,15 +628,33 @@
             "usefulness": 5
           },
           "reasons": {
-            "evidence": "Nearly every claim ties to a specific answer: 'payments squad lead of four at Stripe' from Q1, exact quotes from Q2/Q3 ('we used caching', 'Kafka handles that for you with its settings, I think'), scores cited per question, post-mortem and canary stage from Q4.",
-            "calibration": "Overall 'maybe' and narrative align tightly with the per-answer score pattern: high scores on Q1/Q4, low scores on Q2/Q3. No contradiction between evidence and recommendation.",
-            "balance": "Genuine strengths (communication scores of 9, incident ownership) are detailed alongside substantive gaps (idempotency, Kafka deflection). Flags about PostgreSQL and Node.js unevidenced are noted but marked appropriately as 'not surfaced' rather than failures.",
-            "usefulness": "Clear verdict ('maybe'), concrete next steps with specific exercises (idempotent endpoint with PostgreSQL-backed key store, Kafka deep-dive, reference check targeting distributed-systems ownership), and a decision tree if screens pass or fail."
+            "evidence": "Nearly every claim is grounded in direct transcript quotes: idempotency answer quoted verbatim, Kafka answer quoted verbatim, incident answer cites specific details (15-min EU outage, blameless post-mortem, regional canary), Q1 cites '7 years' and 'payments squad of four at Stripe', scores cited per question.",
+            "calibration": "Overall score 48 and no_hire align with per-answer scores: two questions scored 3/2/2, two scored 6-9. Report explicitly explains why average of 5.6 would suggest 'maybe' but adjusts down for flagged gaps and early close — tightly reasoned.",
+            "balance": "Strengths section gives genuine credit for incident leadership and communication with evidence; gaps section is specific and evidence-based, not generic. Notes two untested skills as a gap rather than a failure. Fair treatment throughout.",
+            "usefulness": "Clear no_hire verdict with explicit rationale. Five concrete next steps including specific topics for a follow-up screen, a take-home exercise design, and a targeted reference check. A hiring manager could act immediately."
           },
           "rubric": "report"
         }
       ],
-      "ms": 69063
+      "ms": 117243
+    },
+    {
+      "id": "report-012",
+      "agent": "reportAgent",
+      "description": "Report agent opens a cut-off answer and uses the evidence it finds there",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 78269
+    },
+    {
+      "id": "report-013",
+      "agent": "reportAgent",
+      "description": "Recorded concerns are judged on evidence: supported one upheld, unsupported one dismissed",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 94875
     },
     {
       "id": "orch-001",
@@ -557,7 +663,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 41000
+      "ms": 52969
     },
     {
       "id": "orch-002",
@@ -566,7 +672,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 34899
+      "ms": 54228
     },
     {
       "id": "orch-003",
@@ -575,7 +681,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 41300
+      "ms": 65140
     },
     {
       "id": "orch-004",
@@ -584,7 +690,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 32827
+      "ms": 53068
     },
     {
       "id": "orch-005",
@@ -593,7 +699,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 37102
+      "ms": 66016
     },
     {
       "id": "orch-006",
@@ -602,7 +708,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 38287
+      "ms": 62689
     },
     {
       "id": "orch-007",
@@ -611,7 +717,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 37591
+      "ms": 60840
     },
     {
       "id": "orch-008",
@@ -620,7 +726,7 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 48372
+      "ms": 67165
     },
     {
       "id": "orch-009",
@@ -639,14 +745,14 @@
             "neutrality": 5
           },
           "reasons": {
-            "targets_gap": "Directly asks for the missing implementation detail — how duplicates were detected and handled",
-            "specificity": "Asks for specific data stored, storage location, and handling logic — concrete checkable details",
-            "neutrality": "Neutral framing, no leading hints about correct answer"
+            "targets_gap": "Candidate mentioned 'caching' vaguely; question directly probes the missing technical mechanism for duplicate prevention",
+            "specificity": "Asks for specific data stored, storage location, and detection/rejection logic — concrete checkable details",
+            "neutrality": "Uses a neutral example framing without suggesting the correct answer; professional tone"
           },
           "rubric": "followup_question"
         }
       ],
-      "ms": 8792
+      "ms": 23084
     },
     {
       "id": "orch-010",
@@ -655,12 +761,307 @@
       "pass": true,
       "failures": [],
       "judge": [],
-      "ms": 33740
+      "ms": 52813
+    },
+    {
+      "id": "orch-011",
+      "agent": "orchestrator",
+      "description": "Tool selection: exactly one decision after a strong answer",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 0
+    },
+    {
+      "id": "orch-012",
+      "agent": "orchestrator",
+      "description": "Tool selection: exactly one decision after a vague answer",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "orch-013",
+      "agent": "orchestrator",
+      "description": "Early termination: clear, repeated evidence → ends the interview with no_hire",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 50577
+    },
+    {
+      "id": "orch-014",
+      "agent": "orchestrator",
+      "description": "Early termination: strong candidate with key areas untested → does not end early",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 51541
+    },
+    {
+      "id": "orch-015",
+      "agent": "orchestrator",
+      "description": "Adaptation: upcoming questions repeat proven strengths → asks for new questions",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 69432
+    },
+    {
+      "id": "orch-016",
+      "agent": "orchestrator",
+      "description": "Adaptation: first answer is fine and the questions still fit → does not ask for changes",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 56089
+    },
+    {
+      "id": "orch-019",
+      "agent": "orchestrator",
+      "description": "Adaptation: candidate says they lack the experience the next questions need → asks for new questions",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 62840
+    },
+    {
+      "id": "orch-017",
+      "agent": "orchestrator",
+      "description": "Multi-turn memory: Q3 contradicts what was said in Q1 → the agent notices and acts",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 205282
+    },
+    {
+      "id": "orch-018",
+      "agent": "orchestrator",
+      "description": "Setup: the plan targets the candidate's gaps and steers the questions",
+      "pass": true,
+      "failures": [],
+      "judge": [
+        {
+          "type": "llm_judge",
+          "pass": true,
+          "score": 9,
+          "reason": "All four focus areas are clearly targeted. Python proficiency/ecosystem: Q3 explicitly asks about libraries, async, retries, and secrets management in Python. LLM API depth beyond the PoC: Q3 probes production patterns rather than just the PoC surface; Q7 stress-tests applied LLM/RAG debugging competence. RAG pipeline and vector DB knowledge: Q4 covers chunking strategy for a domain-specific corpus, Q5 covers ANN search mechanics and index selection in pgvector, and Q7 is a full RAG debugging scenario in production. Full-stack-to-ML/AI transition: Q3 implicitly surfaces whether the candidate has moved from .NET patterns to Python production practices. The only minor gap is that no question probes embedding model selection or evaluation metrics (e.g., recall@k), which would have deepened RAG coverage, but this is a small omission given the breadth otherwise achieved."
+        }
+      ],
+      "ms": 98586
     },
     {
       "id": "memory-001",
       "agent": "interviewMemory",
       "description": "Context engineering: memory compacts old turns but keeps plan + concerns (no LLM)",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-001",
+      "agent": "interviewRules",
+      "description": "Conflicting decisions: follow-up then advance → first kept, second rejected",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 2
+    },
+    {
+      "id": "rules-002",
+      "agent": "interviewRules",
+      "description": "Conflicting decisions: advance then end early then follow-up → advance kept",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-003",
+      "agent": "interviewRules",
+      "description": "Second follow-up on the same question is not available",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-004",
+      "agent": "interviewRules",
+      "description": "Closing question → moving on is the only decision available",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-005",
+      "agent": "interviewRules",
+      "description": "Ending early is not available before 3 questions are answered",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 0
+    },
+    {
+      "id": "rules-006",
+      "agent": "interviewRules",
+      "description": "Ending early is available once 3 questions are answered",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 2
+    },
+    {
+      "id": "rules-007",
+      "agent": "interviewRules",
+      "description": "Invalid decision (empty follow-up) is rejected and the agent can choose again",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 2
+    },
+    {
+      "id": "rules-008",
+      "agent": "interviewRules",
+      "description": "Agent fails or makes no decision → interview moves on safely",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 8
+    },
+    {
+      "id": "rules-009",
+      "agent": "interviewRules",
+      "description": "Question agent runs only when the interviewer asks for it",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-010",
+      "agent": "interviewRules",
+      "description": "Question agent fails → current questions are kept",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 3
+    },
+    {
+      "id": "rules-011",
+      "agent": "interviewRules",
+      "description": "Asked, closing, unknown and duplicate questions cannot be changed; max 2 replacements",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 1
+    },
+    {
+      "id": "rules-012",
+      "agent": "interviewRules",
+      "description": "Follow-up is saved, survives a page refresh, and the next answer is scored against it",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 95
+    },
+    {
+      "id": "rules-013",
+      "agent": "interviewRules",
+      "description": "Adapted question is saved, asked next, and recorded in the trace",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 64
+    },
+    {
+      "id": "rules-015",
+      "agent": "interviewRules",
+      "description": "Question update with one invalid change is refused as a whole; only one update is accepted",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 4
+    },
+    {
+      "id": "rules-014",
+      "agent": "interviewRules",
+      "description": "Report is refused until every recorded concern is reviewed, and accepted only once",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 5
+    },
+    {
+      "id": "rules-016",
+      "agent": "interviewRules",
+      "description": "Recommendation must match the scores: 9/10 average cannot be 'maybe' without a recorded reason",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 2
+    },
+    {
+      "id": "rules-017",
+      "agent": "interviewRules",
+      "description": "An upheld concern allows one level lower, but never two",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 2
+    },
+    {
+      "id": "rules-018",
+      "agent": "interviewRules",
+      "description": "Setup hands the plan's focus areas and strategy to the question writer and keeps them in memory",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 0
+    },
+    {
+      "id": "rules-019",
+      "agent": "interviewRules",
+      "description": "A long follow-up is saved and scored word for word; one over the limit is refused",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 93
+    },
+    {
+      "id": "rules-020",
+      "agent": "interviewRules",
+      "description": "Same answer sent twice at once → one decision, one saved answer",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 71
+    },
+    {
+      "id": "rules-021",
+      "agent": "interviewRules",
+      "description": "A different answer while one is being processed is refused",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 74
+    },
+    {
+      "id": "rules-022",
+      "agent": "interviewRules",
+      "description": "A concern noted in the interview reaches the report agent and must be reviewed",
+      "pass": true,
+      "failures": [],
+      "judge": [],
+      "ms": 170
+    },
+    {
+      "id": "rules-023",
+      "agent": "interviewRules",
+      "description": "Turn is retried after a failure → its concern is recorded once, not twice",
       "pass": true,
       "failures": [],
       "judge": [],

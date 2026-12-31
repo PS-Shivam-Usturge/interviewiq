@@ -45,7 +45,7 @@ export async function getSession(id) {
 
 export async function getAnswers(sessionId) {
   const result = await db.execute({
-    sql: "SELECT * FROM answers WHERE session_id = ? ORDER BY question_index ASC",
+    sql: "SELECT * FROM answers WHERE session_id = ? ORDER BY question_index ASC, id ASC",
     args: [sessionId],
   });
   return result.rows.map((r) => ({ ...r, flags: safeJson(r.flags) }));

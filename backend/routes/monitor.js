@@ -62,7 +62,7 @@ router.get("/monitor/:sessionId", async (req, res) => {
         currentIndex:     session.current_question_index,
         totalQuestions:   session.total_questions,
         progress: {
-          current: session.current_question_index + 1,
+          current: Math.min(session.current_question_index + 1, session.total_questions),
           total:   session.total_questions,
           percent: session.total_questions > 0
             ? Math.round((session.current_question_index / session.total_questions) * 100)

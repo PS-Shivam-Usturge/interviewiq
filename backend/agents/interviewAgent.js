@@ -1,324 +1,181 @@
-import { tool, createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
+import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { summariseJD, summariseResume } from "./parseAgent.js";
-import { generateQuestionBank } from "./questionAgent.js";
+import { generateQuestionBank, adaptQuestionBank, adaptableQuestions } from "./questionAgent.js";
 import { analyseAnswer } from "./answerAgent.js";
 import { generateReport } from "./reportAgent.js";
-import { createMemory, loadMemory, recordTurn, renderMemory, memoryStats } from "./interviewMemory.js";
+import { runAgentLoop, toolResult, toolError } from "./agentLoop.js";
+import { createDecisionGate, allowedActions } from "./decisionGate.js";
+import { createMemory, loadMemory, recordTurn, renderMemory } from "./interviewMemory.js";
+import { checkContract } from "./contracts.js";
 import { getAnswers } from "../db/sessionStore.js";
+import { safeJsonParse } from "../llm.js";
 import { sanitizeInput } from "../utils/sanitize.js";
-import { runQuery, baseOptions, denyUnlistedTools, AGENT_CONFIG } from "../agentClient.js";
+import { agentQuery, AGENT_CONFIG } from "../agentClient.js";
 import { prompt, render } from "../prompts/index.js";
 import logger from "../logger.js";
 
 const log = logger.child({ component: "InterviewAgent" });
 
-// Resume the same Claude Agent SDK session across setup → answers → report so the
-// orchestrator keeps its own conversation history. Falls back to a fresh session
-// automatically if the stored session cannot be resumed. Set to "false" to disable.
-const RESUME_SESSIONS = process.env.AGENT_SESSION_RESUME !== "false";
+// ── How an interview runs ─────────────────────────────────────────────────────
+//   SETUP      code:  parse → plan → write questions          (always this order)
+//   INTERVIEW  code:  score the answer
+//              agent: follow up, move on or end early; note concerns; ask for new questions
+//              agent: questionAgent adapts the remaining questions (only when asked)
+//   REPORT     code:  start the report agent                  (always this step)
+//
+// Fixed steps are plain code. An agent loop is used only where the next step depends on
+// what the candidate said.
 
-// Prompts: backend/prompts/orchestrator/ — the system prompt holds the role, rules and the
-// tool-usage policy for every phase; each phase's user prompt only carries that turn's data.
-const ORCHESTRATOR_SYSTEM_PROMPT = prompt("orchestrator/system");
+// Resume the same Claude Agent SDK session across answers so the interviewer keeps its own
+// conversation history. Falls back to a fresh session automatically if the stored session
+// cannot be resumed. Set to "false" to disable.
+const RESUME_SESSIONS = process.env.AGENT_SESSION_RESUME !== "false";
 
 const hasJd     = (s) => !!(s && (s.role_title || s.required_skills?.length));
 const hasResume = (s) => !!(s && (s.skills?.length || s.current_title));
 
-// ── Tool factories ─────────────────────────────────────────────────────────────
-// Each factory closes over a mutable context object.
-// Tool handlers mutate context; the caller reads it after query() completes.
+// ── SETUP ─────────────────────────────────────────────────────────────────────
 
-function createSetupTools(context) {
-  return [
-    tool(
-      "parse_documents",
-      "Parse the job description and resume to extract structured information about the role requirements and candidate background. Always call this first during setup.",
-      { reasoning: z.string().describe("Your initial observations about the role and candidate, and what you plan to focus on") },
-      async ({ reasoning }) => {
-        // Reuse summaries from /api/parse when present; otherwise hand off to parseAgent
-        const jdSummary     = hasJd(context.jdSummary)         ? context.jdSummary     : await summariseJD(context.jdText);
-        const resumeSummary = hasResume(context.resumeSummary) ? context.resumeSummary : await summariseResume(context.resumeText);
-        context.jdSummary     = jdSummary;
-        context.resumeSummary = { ...resumeSummary, candidate_name: resumeSummary.candidate_name || context.resumeSummary?.candidate_name };
-        context.initialObservations = reasoning;
-        return { content: [{ type: "text", text: JSON.stringify({ jdSummary, resumeSummary: context.resumeSummary }) }] };
-      },
-      { annotations: { readOnlyHint: true } }
-    ),
-
-    tool(
-      "generate_question_bank",
-      "Generate 8 tailored interview questions for this specific candidate and role. Your focus_areas and reasoning are handed to the question-writing sub-agent and directly shape the questions. Call after parse_documents.",
-      {
-        reasoning:    z.string().describe("Your interview strategy — which skills to probe, which gaps to explore, what the candidate needs to prove"),
-        focus_areas:  z.array(z.string()).describe("3-5 specific areas you want to probe (e.g. 'React state management', 'system design at scale')"),
-      },
-      async ({ reasoning, focus_areas }) => {
-        const questions = await generateQuestionBank({
-          jdSummary:     context.jdSummary,
-          resumeSummary: context.resumeSummary,
-          difficulty:    context.difficulty,
-          focusAreas:    focus_areas,
-          strategy:      reasoning,
-        });
-        context.questionBank = questions;
-        context.plan = { focusAreas: focus_areas || [], strategy: reasoning || "" };
-        return { content: [{ type: "text", text: JSON.stringify({ count: questions.length, questions: questions.map(q => ({ category: q.category, question: q.question })) }) }] };
-      }
-    ),
-  ];
+/**
+ * Choose what this interview should focus on. One model call; its result is passed to
+ * generateQuestionBank() and kept in memory for the whole interview.
+ * An interview can still run without a plan, so a failure here is logged, not thrown.
+ */
+export async function planInterview({ jdSummary, resumeSummary, difficulty }) {
+  try {
+    const content = await agentQuery(
+      render("orchestrator/plan.user", {
+        difficulty:   difficulty || "mid",
+        role_json:    sanitizeInput(JSON.stringify(jdSummary), 3000),
+        resume_json:  sanitizeInput(JSON.stringify(resumeSummary), 3000),
+      }),
+      { label: "orchestrator.plan", systemPrompt: prompt("orchestrator/plan.system") },
+    );
+    const plan = checkContract("planInterview", safeJsonParse(content, "interview plan"));
+    return { focusAreas: (plan.focus_areas || []).slice(0, 5), strategy: plan.strategy || "" };
+  } catch (err) {
+    log.warn({ err: err.message }, "Interview planning failed — writing questions without a plan");
+    return { focusAreas: [], strategy: "" };
+  }
 }
 
-function createInterviewTools(context) {
-  return [
-    tool(
-      "evaluate_answer",
-      "Review the scores and analysis produced by the answer-evaluation sub-agent for the candidate's answer. Always call this first to understand the answer quality before deciding on follow-up or advance.",
-      { reasoning: z.string().describe("Your immediate, specific assessment — what the candidate demonstrated and what was missing") },
-      async () => {
-        // The answerAgent sub-agent runs before the loop; the tool hands its result to the orchestrator
-        return { content: [{ type: "text", text: JSON.stringify(context.evaluation) }] };
-      },
-      { annotations: { readOnlyHint: true } }
-    ),
+/**
+ * SETUP PHASE — a fixed sequence, so it is plain code: parse → plan → write questions.
+ * makePlan / writeQuestions can be replaced by the eval suite, to check the hand-off exactly.
+ * Returns { jdSummary, resumeSummary, questionBank, plan, memory }
+ */
+export async function setupInterview({ sessionId, jdText, resumeText, jdSummary, resumeSummary, difficulty, makePlan = planInterview, writeQuestions = generateQuestionBank }) {
+  // Reuse the summaries from /api/parse when present
+  const [jd, parsedResume] = await Promise.all([
+    hasJd(jdSummary)         ? jdSummary     : summariseJD(jdText),
+    hasResume(resumeSummary) ? resumeSummary : summariseResume(resumeText),
+  ]);
+  const resume = { ...parsedResume, candidate_name: parsedResume.candidate_name || resumeSummary?.candidate_name };
 
-    tool(
+  const plan = await makePlan({ jdSummary: jd, resumeSummary: resume, difficulty });
+  log.info({ sessionId, focusAreas: plan.focusAreas }, "Interview planned");
+
+  const questionBank = await writeQuestions({
+    jdSummary: jd, resumeSummary: resume, difficulty,
+    focusAreas: plan.focusAreas, strategy: plan.strategy,
+  });
+
+  return { jdSummary: jd, resumeSummary: resume, questionBank, plan, memory: createMemory(plan) };
+}
+
+// ── INTERVIEW ─────────────────────────────────────────────────────────────────
+
+/**
+ * Tools for one answer. Only actions that are allowed right now are offered, and every
+ * decision goes through the gate, which accepts one and rejects the rest.
+ */
+export function createInterviewTools({ gate, state, observations, canAdapt }) {
+  const decide = (proposal) => {
+    const { accepted, reason } = gate.submit(proposal);
+    if (!accepted) {
+      log.warn({ action: proposal.action, reason }, "Decision rejected");
+      return toolError(reason);
+    }
+    return toolResult({ status: "decision recorded", action: proposal.action });
+  };
+
+  const decisionTools = {
+    followup: tool(
       "request_followup",
-      "Ask a follow-up question. Use when the answer is vague, incomplete, or contradictory. Can only be used ONCE per original question.",
+      "Decision: ask one follow-up question. Use when the answer is vague, incomplete or contradictory and one more question would settle it.",
       {
         reasoning:          z.string().describe("Specific evidence from the answer that justifies a follow-up"),
         follow_up_question: z.string().describe("The exact follow-up question to ask the candidate"),
       },
-      async ({ reasoning, follow_up_question }) => {
-        // Guard: enforce no-double-followup even if agent ignores the instruction
-        if (context.lastWasFollowup || context.followupCount >= 1) {
-          log.warn("Follow-up overridden — limit reached, forcing advance");
-          context.decision = { action: "advance", verdict: "weak", reasoning: "Follow-up limit reached" };
-          return { content: [{ type: "text", text: JSON.stringify({ overridden: true, reason: "follow-up limit already reached — you must call advance_to_next_question instead" }) }] };
-        }
-        if (context.currentQuestion?.category === "closing") {
-          log.warn("Follow-up overridden — closing question");
-          context.decision = { action: "advance", verdict: "adequate", reasoning: "Closing question — no follow-up" };
-          return { content: [{ type: "text", text: JSON.stringify({ overridden: true, reason: "closing questions cannot have follow-ups — call advance_to_next_question" }) }] };
-        }
-        context.decision = { action: "followup", followUpQuestion: follow_up_question, reasoning };
-        return { content: [{ type: "text", text: JSON.stringify({ status: "followup_queued", question: follow_up_question }) }] };
-      }
+      async ({ reasoning, follow_up_question }) => decide({ action: "followup", followUpQuestion: follow_up_question, reasoning }),
     ),
 
-    tool(
+    advance: tool(
       "advance_to_next_question",
-      "Accept this answer and move to the next question. Use when the answer is sufficient — strong, adequate, or even weak (you have enough information).",
+      "Decision: accept this answer and move on. Use when you have learned enough from it, whether it was strong or weak.",
       {
-        reasoning: z.string().describe("Why you are accepting this answer — what you learned and any concerns noted"),
+        reasoning: z.string().describe("Why you are moving on — what you learned and any concerns"),
         verdict:   z.enum(["strong", "adequate", "weak", "concerning"]).describe("Your one-word quality assessment"),
+        ...(canAdapt ? {
+          adapt_upcoming: z.boolean().describe("true to have the question agent change the upcoming questions; false if they still fit"),
+          adapt_brief:    z.string().optional().describe("When adapt_upcoming is true: what the answers have shown, and what the remaining questions should do about it"),
+        } : {}),
       },
-      async ({ reasoning, verdict }) => {
-        context.decision = { action: "advance", verdict, reasoning };
-        return { content: [{ type: "text", text: JSON.stringify({ status: "advancing", verdict }) }] };
-      }
+      async ({ reasoning, verdict, adapt_upcoming, adapt_brief }) => decide({
+        action: "advance", verdict, reasoning,
+        ...(canAdapt && adapt_upcoming ? { adapt: { brief: adapt_brief || reasoning } } : {}),
+      }),
     ),
 
-    tool(
+    conclude_early: tool(
       "conclude_interview_early",
-      "End the interview before all questions if you have strong cross-question evidence to make a confident hiring decision. Requires at least 3 answered questions. Do NOT use lightly.",
+      "Decision: end the interview now. Use only when the answers so far already settle the hiring decision and further questions would not change it.",
       {
         reasoning:           z.string().describe("Cross-question evidence — must reference at least 2 specific answers"),
         preliminary_verdict: z.enum(["strong_hire", "hire", "no_hire"]).describe("Your confident hiring recommendation"),
       },
-      async ({ reasoning, preliminary_verdict }) => {
-        const answeredSoFar = context.currentIndex ?? 0;
-        if (answeredSoFar < 3) {
-          log.warn("Early conclusion blocked — fewer than 3 questions answered");
-          context.decision = { action: "advance", verdict: "weak", reasoning: "Early conclusion overridden — not enough evidence yet" };
-          return { content: [{ type: "text", text: JSON.stringify({ overridden: true, reason: "need at least 3 answered questions before concluding early" }) }] };
-        }
-        context.decision = { action: "conclude_early", reasoning, preliminary_verdict };
-        log.info({ verdict: preliminary_verdict, reasoning: reasoning.slice(0, 100) }, "Early conclusion");
-        return { content: [{ type: "text", text: JSON.stringify({ status: "concluded_early" }) }] };
-      }
+      async ({ reasoning, preliminary_verdict }) => decide({ action: "conclude_early", reasoning, preliminary_verdict }),
     ),
+  };
 
+  return [
+    ...allowedActions(state).map(action => decisionTools[action]),
     tool(
       "note_cumulative_concern",
-      "Record a pattern that spans multiple answers for the final report. Use only for recurring cross-question issues, not isolated single-answer observations.",
+      "Record a pattern that spans multiple answers. The report agent must address every concern you record. Not for isolated single-answer observations. Call it before your decision.",
       {
         observation: z.string().describe("The specific cross-question pattern with evidence from multiple answers"),
         severity:    z.enum(["info", "warning", "critical"]),
       },
       async ({ observation, severity }) => {
-        if (!context.observations) context.observations = [];
-        context.observations.push({ observation, severity, questionIndex: context.currentIndex ?? null });
+        observations.push({ observation, severity, questionIndex: state.currentIndex });
         log.info({ severity, observation: observation.slice(0, 100) }, "Cumulative concern noted");
-        return { content: [{ type: "text", text: JSON.stringify({ recorded: true }) }] };
-      }
+        return toolResult({ status: "recorded" });
+      },
     ),
   ];
 }
 
-function createReportTools(context) {
-  return [
-    tool(
-      "generate_final_report",
-      "Generate the final candidate eligibility report. Your reasoning and preliminary recommendation are handed to the report-writing sub-agent. Call only when explicitly asked to produce the report after the interview is complete.",
-      {
-        reasoning:                z.string().describe("Holistic assessment of the candidate based on the entire interview — reference specific answers and patterns"),
-        preliminary_recommendation: z.enum(["strong_hire", "hire", "maybe", "no_hire"]),
-      },
-      async ({ reasoning, preliminary_recommendation }) => {
-        log.info({ recommendation: preliminary_recommendation }, "Generating final report");
-        const report = await generateReport(context.sessionId, {
-          agentAssessment: { reasoning, preliminary_recommendation },
-        });
-        context.report = report;
-        return { content: [{ type: "text", text: JSON.stringify({ status: "report_generated", recommendation: report.recommendation, overall_score: report.overall_score }) }] };
-      }
-    ),
-  ];
-}
-
-// ── Core runner ───────────────────────────────────────────────────────────────
-// Creates an SDK MCP server from the tool set, runs query() with least-privilege
-// options, timeout + retry, and (optionally) resumes the session's SDK conversation.
-
-async function runAgentQuery({ prompt, tools, allowedTools, maxTurns = 10, label, resumeSessionId, isDone = () => false, timeoutMs }) {
-  const toolEvents = [];
-  let agentSummary = null;
-
-  const attempt = async (resume) => {
-    const server = createSdkMcpServer({ name: "interview_tools", version: "1.0.0", tools });
-    return runQuery({
-      prompt,
-      label,
-      timeoutMs,
-      // A failed resume falls back to one fresh run (which has its own retry) — don't retry the resume itself
-      ...(resume ? { retries: 0 } : {}),
-      options: baseOptions({
-        systemPrompt: ORCHESTRATOR_SYSTEM_PROMPT,
-        mcpServers:   { interview_tools: server },
-        allowedTools,
-        canUseTool:   denyUnlistedTools(label),
-        effort:       AGENT_CONFIG.effort.orchestrator,
-        maxTurns,
-        ...(resume ? { resume } : {}),
-      }),
-      onMessage: (msg) => {
-        if (msg.type !== "assistant") return;
-        for (const block of msg.message?.content || []) {
-          if (block.type === "tool_use") {
-            const reasoning = block.input?.reasoning || "";
-            toolEvents.push({ tool: block.name, reasoning, focusAreas: block.input?.focus_areas || [] });
-            log.info({ label, tool: block.name, reasoning: reasoning.slice(0, 100) }, "Tool called");
-          }
-          if (block.type === "text" && block.text) agentSummary = block.text;
-        }
-      },
-      // Never re-run once the agent has already committed its decision
-      shouldRetry: () => !isDone(),
-    });
-  };
-
-  let run;
-  if (resumeSessionId) {
-    try {
-      run = await attempt(resumeSessionId);
-      if (run.result?.subtype !== "success" && !isDone()) throw new Error(`resumed run ended with ${run.result?.subtype}`);
-    } catch (err) {
-      if (isDone()) {
-        log.warn({ label, err: err.message }, "Agent query errored after its decision — keeping the decision");
-        run = { sessionId: resumeSessionId, result: null };
-      } else {
-        log.warn({ label, err: err.message }, "Session resume failed — retrying with a fresh session");
-        toolEvents.length = 0;
-        run = await attempt(null);
-      }
-    }
-  } else {
-    run = await attempt(null);
-  }
-
-  if (run.result && run.result.subtype !== "success") {
-    log.warn({ label, subtype: run.result.subtype }, "Query ended early");
-  }
-
-  return {
-    toolEvents,
-    agentSummary,
-    agentSessionId: run.sessionId,
-    turns:          run.result?.num_turns ?? null,
-  };
-}
-
-// ── Public API ────────────────────────────────────────────────────────────────
+const EVALUATION_FAILED = (err) => ({
+  score_technical: 0, score_communication: 0, score_depth: 0, overall_score: 0,
+  flags: ["evaluation_error"], analysis: `Evaluation failed: ${err.message}`,
+  strength_points: [], gap_points: [],
+});
 
 /**
- * SETUP PHASE: agent parses documents and generates the question bank.
- * Returns { jdSummary, resumeSummary, questionBank, toolEvents, agentSummary, memory, agentSessionId }
+ * INTERVIEW PHASE for one answer: score it (code), let the interviewer agent decide what
+ * happens next, then let the question agent adapt the remaining questions if asked.
+ *
+ * previousAnswers / useSession are optional (used by the eval suite to run without a DB).
+ * runLoop / evaluate can be replaced by scripted versions, so the rules around the agent
+ * can be tested exactly without a model.
  */
-export async function setupInterview({ sessionId, jdText, resumeText, jdSummary, resumeSummary, difficulty }) {
-  const context = { sessionId, jdText, resumeText, jdSummary, resumeSummary, difficulty, questionBank: null, plan: null };
-
-  const safeJd     = sanitizeInput(jdText, 4000);
-  const safeResume = sanitizeInput(resumeText, 4000);
-
-  let run = { toolEvents: [], agentSummary: null, agentSessionId: null };
-  try {
-    run = await runAgentQuery({
-      label: "orchestrator.setup",
-      prompt: render("orchestrator/setup.user", {
-        difficulty:  difficulty || "mid",
-        jd_text:     safeJd ?? "",
-        resume_text: safeResume ?? "",
-      }),
-      tools: createSetupTools(context),
-      allowedTools: [
-        "mcp__interview_tools__parse_documents",
-        "mcp__interview_tools__generate_question_bank",
-      ],
-      maxTurns: 5,
-      timeoutMs: AGENT_CONFIG.longTimeoutMs,
-      isDone: () => !!context.questionBank?.length,
-    });
-  } catch (err) {
-    log.error({ sessionId, err: err.message }, "Setup agent failed");
-  }
-
-  // Safe failure mode: if the agent loop failed, run the sub-agents directly so the
-  // interview can still start (logged so it is visible in observability).
-  if (!context.questionBank?.length) {
-    log.warn({ sessionId }, "Agent produced no question bank — falling back to direct sub-agent calls");
-    if (!hasJd(context.jdSummary))         context.jdSummary     = await summariseJD(jdText);
-    if (!hasResume(context.resumeSummary)) context.resumeSummary = await summariseResume(resumeText);
-    context.questionBank = await generateQuestionBank({
-      jdSummary: context.jdSummary, resumeSummary: context.resumeSummary, difficulty,
-    });
-  }
-
-  if (!context.questionBank?.length) throw new Error("Agent did not generate question bank");
-
-  return {
-    jdSummary:      context.jdSummary,
-    resumeSummary:  context.resumeSummary,
-    questionBank:   context.questionBank,
-    toolEvents:     run.toolEvents,
-    agentSummary:   run.agentSummary,
-    agentSessionId: run.agentSessionId,
-    memory:         createMemory(context.plan || {}),
-  };
-}
-
-/**
- * INTERVIEW PHASE: agent evaluates an answer and decides the next action.
- * previousAnswers / useSession are optional (used by the eval suite to run without a DB session).
- * Returns { evaluation, decision, observations, toolEvents, agentSummary, memory, agentSessionId, askedQuestion }
- */
-export async function processAnswer({ sessionId, session, transcript, previousAnswers, useSession = true }) {
+export async function processAnswer({ sessionId, session, transcript, previousAnswers, useSession = true, runLoop = runAgentLoop, evaluate = analyseAnswer }) {
   const questions       = session.question_bank;
   const currentIndex    = session.current_question_index;
   const currentQuestion = questions[currentIndex];
   const lastWasFollowup = session.last_was_followup === 1;
-  const followupCount   = session.followup_count || 0;
   const memory          = loadMemory(session.interview_memory);
 
   // When answering a follow-up, evaluate against the follow-up the agent actually asked
@@ -326,154 +183,141 @@ export async function processAnswer({ sessionId, session, transcript, previousAn
     ? memory.pendingFollowUp.question
     : currentQuestion.question;
 
-  // Pre-compute evaluation before the agent loop to eliminate the double LLM call.
-  // The evaluate_answer tool returns this cached result — no nested LLM call in the tool handler.
-  let preEvaluation;
-  try {
-    preEvaluation = await analyseAnswer({
-      question:         askedQuestion,
-      answer:           transcript,
-      questionCategory: currentQuestion.category,
-      jdSummary:        session.jd_summary,
-      resumeSummary:    session.resume_summary,
-    });
-  } catch (err) {
-    preEvaluation = {
-      score_technical: 0, score_communication: 0, score_depth: 0, overall_score: 0,
-      flags: ["evaluation_error"], analysis: `Evaluation failed: ${err.message}`,
-      strength_points: [], gap_points: [],
-    };
-  }
+  // 1. Score the answer. This always happens, so it is code, not an agent decision.
+  const evaluation = await evaluate({
+    question:         askedQuestion,
+    answer:           transcript,
+    questionCategory: currentQuestion.category,
+    jdSummary:        session.jd_summary,
+    resumeSummary:    session.resume_summary,
+  }).catch(EVALUATION_FAILED);
 
-  const context = {
-    sessionId, transcript, currentQuestion, currentIndex,
-    lastWasFollowup, followupCount,
-    jdSummary:     session.jd_summary,
-    resumeSummary: session.resume_summary,
-    decision:     null,
-    evaluation:   preEvaluation,
-    observations: [],
+  // 2. The interviewer agent decides what happens next.
+  const state = {
+    currentIndex,
+    category:      currentQuestion.category,
+    lastWasFollowup,
+    followupCount: session.followup_count || 0,
   };
+  const gate         = createDecisionGate(state);
+  const observations = [];
+  const upcoming     = adaptableQuestions(questions, currentIndex);
 
-  // Context engineering: carry forward the compact interview memory instead of raw
-  // transcripts. Sessions started before memory existed fall back to the answer log.
-  let historyBlock;
-  if (memory.turns.length || memory.earlier) {
-    historyBlock = render("orchestrator/memory", { memory: renderMemory(memory) });
+  let history = "";
+  if (memory.turns.length || memory.earlier || memory.plan.focusAreas.length) {
+    history = render("orchestrator/memory", { memory: renderMemory(memory) });
   } else {
+    // Sessions started before interview memory existed
     const prior = previousAnswers ?? await getAnswers(sessionId);
-    historyBlock = prior.length > 0
-      ? render("orchestrator/previous-answers", {
-          answers: prior.map((a, i) =>
-            `Q${i + 1} [${a.question_category}]: "${a.question}"\n  Scores: tech=${a.score_technical} comm=${a.score_communication} depth=${a.score_depth} | Flags: ${JSON.stringify(a.flags || [])}\n  Transcript: "${(a.transcript || "").slice(0, 200)}"`
-          ).join("\n\n"),
-        })
-      : (memory.plan.focusAreas.length ? render("orchestrator/memory", { memory: renderMemory(memory) }) : "");
+    if (prior.length) {
+      history = render("orchestrator/previous-answers", {
+        answers: prior.map((a, i) =>
+          `Q${i + 1} [${a.question_category}]: "${a.question}"\n  Scores: tech=${a.score_technical} comm=${a.score_communication} depth=${a.score_depth} | Flags: ${JSON.stringify(a.flags || [])}\n  Transcript: "${(a.transcript || "").slice(0, 200)}"`
+        ).join("\n\n"),
+      });
+    }
   }
 
-  const run = await runAgentQuery({
+  const run = await runLoop({
     label: "orchestrator.answer",
+    serverName: "interview_tools",
+    systemPrompt: prompt("orchestrator/system"),
     resumeSessionId: useSession && RESUME_SESSIONS ? session.agent_session_id : null,
     prompt: render("orchestrator/answer.user", {
-      role_title:       session.jd_summary?.role_title || "the position",
-      question_number:  currentIndex + 1,
-      total_questions:  questions.length,
-      category:         currentQuestion?.category || "unknown",
-      history:          historyBlock,
-      followup_label:   lastWasFollowup ? ", follow-up" : "",
-      question:         sanitizeInput(askedQuestion, 600) ?? "",
-      answer:           sanitizeInput(transcript, 3000) ?? "",
-      followup_warning: lastWasFollowup ? prompt("orchestrator/followup-warning") : "",
+      role_title:      session.jd_summary?.role_title || "the position",
+      question_number: currentIndex + 1,
+      total_questions: questions.length,
+      category:        currentQuestion.category || "unknown",
+      history,
+      followup_label:  lastWasFollowup ? ", follow-up" : "",
+      question:        sanitizeInput(askedQuestion, 1000) ?? "",
+      answer:          sanitizeInput(transcript, 3000) ?? "",
+      evaluation:      renderEvaluation(evaluation),
+      upcoming:        upcoming.map(q => `- [${q.category}] ${q.question}`).join("\n") || "- none (only the closing question is left, or this is the last question)",
+      options:         render("orchestrator/options", { actions: allowedActions(state).map(a => ACTION_TOOL[a]).join(", ") }),
     }),
-    tools: createInterviewTools(context),
-    allowedTools: [
-      "mcp__interview_tools__evaluate_answer",
-      "mcp__interview_tools__request_followup",
-      "mcp__interview_tools__advance_to_next_question",
-      "mcp__interview_tools__conclude_interview_early",
-      "mcp__interview_tools__note_cumulative_concern",
-    ],
-    maxTurns: 8,
-    isDone: () => !!context.decision,
+    tools: createInterviewTools({ gate, state, observations, canAdapt: upcoming.length > 0 }),
+    effort: AGENT_CONFIG.effort.orchestrator,
+    maxTurns: 6,
+    isDone: () => !!gate.decision,
+    onRetry: () => { observations.length = 0; },
   }).catch((err) => {
-    // Safe failure mode: never leave the candidate stuck — advance with a logged reason
-    log.error({ sessionId, err: err.message }, "Interview agent failed — advancing by default");
+    // Safe failure mode: never leave the candidate stuck — move on with a logged reason
+    log.error({ sessionId, err: err.message }, "Interviewer agent failed — moving on by default");
     return { toolEvents: [], agentSummary: null, agentSessionId: null };
   });
 
-  // Fallback if agent failed to make a decision
-  if (!context.decision) {
-    context.decision = { action: "advance", verdict: "adequate", reasoning: "No decision made — advancing by default" };
+  const decision = gate.decision
+    || { action: "advance", verdict: "adequate", reasoning: "No valid decision was made — moving on by default", isFallback: true };
+
+  // 3. The question agent adapts the remaining questions, only when the interviewer asked.
+  let adaptation = null;
+  if (decision.adapt && upcoming.length) {
+    const earlier = previousAnswers ?? await getAnswers(sessionId);
+    adaptation = await adaptQuestionBank({
+      questionBank:  questions,
+      currentIndex,
+      jdSummary:     session.jd_summary,
+      resumeSummary: session.resume_summary,
+      difficulty:    session.difficulty,
+      plan:          memory.plan,
+      brief:         decision.adapt.brief,
+      answers: [...earlier, {
+        question: askedQuestion, question_category: currentQuestion.category, transcript,
+        overall_score: evaluation.overall_score, flags: evaluation.flags, analysis: evaluation.analysis,
+      }],
+      runLoop,
+    });
   }
 
-  const updatedMemory = recordTurn(memory, {
-    index:        currentIndex,
-    category:     currentQuestion.category,
-    isFollowUp:   lastWasFollowup,
-    evaluation:   context.evaluation,
-    decision:     context.decision,
-    observations: context.observations,
-  });
-
   return {
-    evaluation:     context.evaluation,
-    decision:       context.decision,
-    observations:   context.observations,
+    evaluation,
+    decision,
+    rejectedDecisions: gate.rejected,
+    observations,
+    adaptation,
+    questionBank:   adaptation?.changes.length ? adaptation.questions : questions,
     toolEvents:     run.toolEvents,
     agentSummary:   run.agentSummary,
     agentSessionId: run.agentSessionId,
-    memory:         updatedMemory,
+    memory: recordTurn(memory, {
+      index: currentIndex, category: currentQuestion.category, isFollowUp: lastWasFollowup,
+      evaluation, decision, observations,
+    }),
     askedQuestion,
   };
 }
 
+const ACTION_TOOL = {
+  advance:        "advance_to_next_question",
+  followup:       "request_followup",
+  conclude_early: "conclude_interview_early",
+};
+
+function renderEvaluation(e) {
+  return [
+    `Scores (0-10): overall ${e.overall_score}, technical ${e.score_technical}, communication ${e.score_communication}, depth ${e.score_depth}`,
+    `Flags: ${e.flags?.length ? e.flags.join(", ") : "none"}`,
+    ...(e.strength_points?.length ? [`Strengths: ${e.strength_points.join("; ")}`] : []),
+    ...(e.gap_points?.length ? [`Gaps: ${e.gap_points.join("; ")}`] : []),
+    `Analysis: ${e.analysis}`,
+  ].join("\n");
+}
+
+// ── REPORT ────────────────────────────────────────────────────────────────────
+
 /**
- * REPORT PHASE: agent reviews the completed interview and generates the eligibility report.
- * Returns { report, toolEvents, agentSummary }
+ * REPORT PHASE — always the same step, so code starts the report agent directly.
+ * If the interviewer ended early, its reasons are passed on.
+ * Returns { report, toolEvents, concernReview }
  */
-export async function generateAgentReport({ sessionId, session }) {
-  const context = { sessionId, session, report: null };
-
-  const memory = loadMemory(session.interview_memory);
-  const stats  = memoryStats(memory);
-  const observations = session.agent_observations || [];
-  const obsText = observations.length > 0
-    ? render("orchestrator/report-observations", {
-        observation_lines: observations.map(o => `[${o.severity}] ${sanitizeInput(o.observation || "", 400)}`).join("\n"),
-      })
-    : "";
-  const memoryText = stats.answeredTurns
-    ? render("orchestrator/report-memory", {
-        turns: stats.answeredTurns, average: stats.avgOverall, memory: renderMemory(memory),
-      })
-    : "";
-
-  let run = { toolEvents: [], agentSummary: null };
-  try {
-    run = await runAgentQuery({
-      label: "orchestrator.report",
-      resumeSessionId: RESUME_SESSIONS ? session.agent_session_id : null,
-      prompt: render("orchestrator/report.user", {
-        candidate_name: session.candidate_name || "the candidate",
-        role_title:     session.jd_summary?.role_title || "the role",
-        memory:         memoryText,
-        observations:   obsText,
-      }),
-      tools: createReportTools(context),
-      allowedTools: ["mcp__interview_tools__generate_final_report"],
-      maxTurns: 3,
-      timeoutMs: AGENT_CONFIG.longTimeoutMs,
-      isDone: () => !!context.report,
-    });
-  } catch (err) {
-    log.error({ sessionId, err: err.message }, "Report agent failed");
-  }
-
-  // Safe failure mode: produce the report directly if the agent loop did not
-  if (!context.report) {
-    log.warn({ sessionId }, "Agent did not call generate_final_report — generating report directly");
-    context.report = await generateReport(sessionId);
-  }
-
-  return { report: context.report, toolEvents: run.toolEvents, agentSummary: run.agentSummary };
+export async function generateAgentReport({ sessionId, session, runLoop }) {
+  const { plan, conclusion } = loadMemory(session.interview_memory);
+  return generateReport(sessionId, {
+    plan,
+    agentAssessment: conclusion
+      ? { preliminary_recommendation: conclusion.verdict, reasoning: conclusion.reasoning }
+      : undefined,
+    runLoop,
+  });
 }

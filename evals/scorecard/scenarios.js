@@ -33,7 +33,7 @@ export default [
       resume: {
         candidate_name: "priya sharma",
         current_title: ["senior software engineer"],
-        years: [7, 9], // resume states 7; counting from the 2017 start date is also accepted
+        years: 7, // the resume states 7
         skills: [["go", "golang"], ["node.js"], ["postgresql"], ["kafka"], ["grpc"], ["kubernetes"], ["docker"], ["aws"], ["react"], ["pci-dss"]],
         education: ["computer science"],
       },
@@ -92,7 +92,7 @@ export default [
       resume: {
         candidate_name: "rohan kulkarni",
         current_title: ["full stack developer", "full-stack developer"],
-        years: [5, 7],
+        years: 5, // the resume states 5
         skills: [["c#"], [".net framework", ".net"], ["asp.net core", "asp.net"], ["angular"], ["typescript"], ["sql server"], ["entity framework"], ["azure devops"], ["git"]],
         education: ["computer engineering"],
       },
@@ -151,7 +151,7 @@ export default [
       resume: {
         candidate_name: "maya thompson",
         current_title: ["data assistant"],
-        years: [1, 3], // 1 year in data; counting the part-time shop job is also accepted
+        years: 1, // the resume states 1
         skills: [["excel"], ["sql"], ["power bi"], ["r"], ["postgresql"]],
         education: ["economics"],
       },

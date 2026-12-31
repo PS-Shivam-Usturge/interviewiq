@@ -8,6 +8,7 @@
 //   - earlier:   older turns compacted into a single rolling summary line
 //   - concerns:  cross-question observations (never dropped)
 //   - pendingFollowUp: the follow-up question currently awaiting an answer
+//   - conclusion: verdict + reasons, when the interviewer ended the interview early
 //
 // Pure functions only — persistence lives in sessionStore.js.
 
@@ -27,6 +28,7 @@ export function createMemory({ focusAreas = [], strategy = "" } = {}) {
     earlier: null,
     concerns: [],
     pendingFollowUp: null,
+    conclusion: null,
   };
 }
 
@@ -76,10 +78,28 @@ export function recordTurn(memory, { index, category, isFollowUp, evaluation, de
   ].slice(-8);
 
   const pendingFollowUp = decision?.action === "followup"
-    ? { index, question: trim(decision.followUpQuestion, 400) }
+    ? { index, question: decision.followUpQuestion } // exactly as asked: the next answer is scored against it
     : null;
 
-  return { ...mem, turns, earlier, concerns, pendingFollowUp };
+  const conclusion = decision?.action === "conclude_early"
+    ? { verdict: decision.preliminary_verdict, reasoning: trim(decision.reasoning, 1200) }
+    : mem.conclusion || null;
+
+  return { ...mem, turns, earlier, concerns, pendingFollowUp, conclusion };
+}
+
+/**
+ * Label answers the way the interviewer refers to them: "Q3", then "Q3 follow-up".
+ * Follow-up answers share their question's index, so list positions and Q numbers differ.
+ */
+export function answerLabels(answers) {
+  const seen = new Set();
+  return answers.map((a, i) => {
+    const q = (a.question_index ?? i) + 1;
+    const label = seen.has(q) ? `Q${q} follow-up` : `Q${q}`;
+    seen.add(q);
+    return label;
+  });
 }
 
 function mergeEarlier(prev, folded) {
@@ -116,7 +136,7 @@ export function renderMemory(memory) {
   return lines.length ? lines.join("\n") : "No answers yet.";
 }
 
-/** Score trend across all turns (including compacted ones) — used by the report phase. */
+/** Score trend across all turns (including compacted ones). */
 export function memoryStats(memory) {
   const mem   = loadMemory(memory);
   const count = (mem.earlier?.count || 0) + mem.turns.length;

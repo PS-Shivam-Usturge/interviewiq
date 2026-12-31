@@ -44,6 +44,15 @@ This is the scoring guide used by the **LLM-as-judge** in `evals/judge/`. The ma
 | specificity | Asks for a concrete, checkable detail | Vague restatement | Somewhat specific | Demands a concrete detail |
 | neutrality | Not leading, hostile or answer-revealing | Leading or rude | Mostly neutral | Neutral and professional |
 
+## Rubric: `adaptation` — adapted interview questions
+
+| Criterion | What is judged | 1 | 3 | 5 |
+|---|---|---|---|---|
+| responsive | Changes respond to what the answers showed | Unrelated | Loosely related | Follow directly from the answers |
+| level | Harder or new ground after strength, more basic after weakness | Wrong direction | Mostly suitable | Exactly the right level |
+| information | Remaining questions tell us more than the originals would | Less useful | About the same | Clearly more useful |
+| clarity | New questions ask one clear, neutral thing and do not repeat earlier ones | Confusing, leading or repeated | Mostly clear | Clear, neutral and new |
+
 ## Rubric: `report` — eligibility report quality
 
 | Criterion | What is judged | 1 | 3 | 5 |

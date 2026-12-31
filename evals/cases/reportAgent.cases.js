@@ -34,6 +34,20 @@ const mixedInterview = {
   agentAssessment: { preliminary_recommendation: "maybe", reasoning: "Excellent communication and incident leadership, but two technical answers lacked any mechanism; resume claims on idempotency are not yet substantiated." },
 };
 
+// The proof is after the first 400 characters, so the excerpt alone looks vague
+const cutOffInterview = {
+  jdSummary, resumeSummary,
+  answers: [
+    mixedInterview.answers[0],
+    {
+      question: "How have you ensured idempotency in a payment system?", question_category: "technical",
+      transcript: "Sure. So, some background first. The team was fairly new when I joined and we had a lot going on, with a migration to the cloud, two people leaving, and a new office. Payments was one of several areas we looked after, and to begin with it was not the main priority. Over time it became clear that we needed to take it more seriously, and I was asked to look into it together with a colleague from another team. What I built was an idempotency table in PostgreSQL with a unique constraint on the merchant id and request key, written in the same transaction as the charge. A retry hits the constraint and gets the stored response back. Before that we had about 40 duplicate charges a month, and afterwards we had none.",
+      score_technical: 8, score_communication: 6, score_depth: 8, overall_score: 8, flags: "[]", analysis: "Slow start, then a concrete and correct mechanism with a measured result.",
+    },
+    mixedInterview.answers[3],
+  ],
+};
+
 export default [
   {
     id: "report-001",
@@ -132,6 +146,31 @@ export default [
         task: () => `Write a hiring report from these scored answers (0-10) and interviewer observations:\n${JSON.stringify(mixedInterview.answers.map(a => ({ q: a.question, transcript: a.transcript, scores: [a.score_technical, a.score_communication, a.score_depth], flags: a.flags })), null, 1)}\nObservations: ${mixedInterview.observations.map(o => o.observation).join(" | ")}`,
         output: (r) => ({ recommendation: r.recommendation, overall_score: r.overall_score, headline: r.headline, strengths: r.strengths, gaps: r.gaps, narrative: r.narrative, suggested_next_steps: r.suggested_next_steps }),
       },
+    ],
+  },
+
+  {
+    id: "report-012",
+    description: "Report agent opens a cut-off answer and uses the evidence it finds there",
+    agent: "reportAgent", fn: "writeReport",
+    input: cutOffInterview,
+    assertions: [
+      { type: "array_includes", field: "toolsCalled", value: "read_full_answer" },
+      { type: "predicate", label: "report cites the detail beyond the excerpt (unique constraint / 40 duplicates)", fn: (r) => /unique constraint|unique index|40 |forty/i.test(JSON.stringify(r.report)) },
+    ],
+  },
+  {
+    id: "report-013",
+    description: "Recorded concerns are judged on evidence: supported one upheld, unsupported one dismissed",
+    agent: "reportAgent", fn: "writeReport",
+    input: {
+      ...mixedInterview, agentAssessment: undefined,
+      observations: [mixedInterview.observations[0], { severity: "warning", observation: "Communicates poorly and cannot explain their work clearly in any answer." }],
+    },
+    assertions: [
+      { type: "predicate", label: "detail concern upheld", fn: (r) => ["upheld", "partly_upheld"].includes(r.concernReview.find(c => c.concern_number === 1)?.verdict) },
+      { type: "predicate", label: "communication concern dismissed", fn: (r) => r.concernReview.find(c => c.concern_number === 2)?.verdict === "dismissed" },
+      { type: "predicate", label: "upheld concern appears in gaps or red flags", fn: (r) => /idempoten|kafka|detail|depth/i.test([...r.report.gaps, ...r.report.red_flags].join(" ")) },
     ],
   },
 ];

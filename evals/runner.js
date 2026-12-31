@@ -17,6 +17,7 @@
 
 import path from "path";
 import fs from "fs";
+import os from "os";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,13 +25,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile?.(path.join(__dirname, "../backend/.env")); } catch { /* optional: local Claude login also works */ }
 process.env.LOG_LEVEL ??= "warn"; // keep agent logs out of the eval output (set LOG_LEVEL=info to see them)
 
+// Interview-flow cases use the real database code on a temporary file, never interview.db
+process.env.INTERVIEW_DB_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "interviewiq-eval-")), "eval.db").replace(/\\/g, "/");
+
 // Dynamic imports so LOG_LEVEL is applied before the backend logger is created
 const { summariseJD, summariseResume } = await import("../backend/agents/parseAgent.js");
 const { generateQuestionBank }         = await import("../backend/agents/questionAgent.js");
 const { analyseAnswer }                = await import("../backend/agents/answerAgent.js");
-const { buildReport }                  = await import("../backend/agents/reportAgent.js");
-const { processAnswer }                = await import("../backend/agents/interviewAgent.js");
+const { buildReport, writeReport }     = await import("../backend/agents/reportAgent.js");
+const { processAnswer, planInterview, setupInterview } = await import("../backend/agents/interviewAgent.js");
 const { createMemory, recordTurn, renderMemory } = await import("../backend/agents/interviewMemory.js");
+const { shortToolName }                = await import("../backend/agents/agentLoop.js");
+const harness                          = await import("./harness.js");
 const { judgeWithLLM, judgeRubric, judgePairwise } = await import("./judge/evalAgent.js");
 
 const { default: parseAgentCases }    = await import("./cases/parseAgent.cases.js");
@@ -38,6 +44,7 @@ const { default: questionAgentCases } = await import("./cases/questionAgent.case
 const { default: answerAgentCases }   = await import("./cases/answerAgent.cases.js");
 const { default: reportAgentCases }   = await import("./cases/reportAgent.cases.js");
 const { default: orchestratorCases }  = await import("./cases/orchestrator.cases.js");
+const { default: interviewRuleCases } = await import("./cases/interviewRules.cases.js");
 
 const PASS_THRESHOLD       = 0.8;
 const AGENT_DROP_TOLERANCE = 0.2;   // an agent may lose at most 20 points of pass rate vs baseline
@@ -65,14 +72,29 @@ async function callAgent(agentName, fnName, input) {
     if (fnName === "summariseResume") return summariseResume(input.text);
   }
   if (agentName === "questionAgent" && fnName === "generateQuestionBank") return generateQuestionBank(input);
+  if (agentName === "questionAgent" && fnName === "adapt")               return harness.adapt(input);
   if (agentName === "answerAgent"   && fnName === "analyseAnswer")        return analyseAnswer(input);
   if (agentName === "reportAgent"   && fnName === "buildReport")          return buildReport(input);
+  if (agentName === "reportAgent"   && fnName === "writeReport") {
+    const r = await writeReport(input);
+    return { ...r, toolsCalled: r.toolEvents.map(e => shortToolName(e.tool)), verdicts: r.concernReview.map(c => c.verdict) };
+  }
+
+  // Rules around the agents — scripted, no model calls
+  if (agentName === "interviewRules") return harness[fnName](input);
+
+  if (agentName === "orchestrator" && fnName === "plan")      return planInterview(input);
+  if (agentName === "orchestrator" && fnName === "setup")     return setupInterview(input);
+  if (agentName === "orchestrator" && fnName === "interview") return harness.liveInterview(input);
 
   if (agentName === "orchestrator" && fnName === "decide") {
     // Real Claude Agent SDK tool loop, in-memory session, no DB / no session resume
+    // The question agent's own run is stubbed out here: these cases grade the interviewer's decision
+    const { runAgentLoop } = await import("../backend/agents/agentLoop.js");
     const r = await processAnswer({
       sessionId: "eval", session: input.session, transcript: input.transcript,
       previousAnswers: [], useSession: false,
+      runLoop: (o) => o.label === "questionAgent.adapt" ? { toolEvents: [] } : runAgentLoop(o),
     });
     return {
       action:           r.decision.action,
@@ -83,7 +105,11 @@ async function callAgent(agentName, fnName, input) {
       flags:            r.evaluation.flags || [],
       overall:          r.evaluation.overall_score,
       askedQuestion:    r.askedQuestion,
-      toolsCalled:      r.toolEvents.map(e => e.tool.replace("mcp__interview_tools__", "")),
+      toolsCalled:      r.toolEvents.map(e => shortToolName(e.tool)),
+      adaptRequested:   !!r.decision.adapt,
+      adaptBrief:       r.decision.adapt?.brief || null,
+      isFallback:       !!r.decision.isFallback,
+      rejected:         r.rejectedDecisions,
     };
   }
 
@@ -225,7 +251,7 @@ async function runAssertions(result, assertions, caseId, judgeLog) {
 
 const allCases = [
   ...parseAgentCases, ...questionAgentCases, ...answerAgentCases,
-  ...reportAgentCases, ...orchestratorCases,
+  ...reportAgentCases, ...orchestratorCases, ...interviewRuleCases,
 ].filter(tc => !only.length || only.includes(tc.agent) || (tc.agent === "interviewMemory" && only.includes("orchestrator")));
 
 const concIdx     = argv.indexOf("--concurrency");

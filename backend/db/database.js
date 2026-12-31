@@ -8,7 +8,8 @@ const log = logger.child({ component: "DB" });
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const db = createClient({
-  url: `file:${path.join(__dirname, "interview.db")}`,
+  // INTERVIEW_DB_FILE lets the eval suite use a temporary database
+  url: `file:${process.env.INTERVIEW_DB_FILE || path.join(__dirname, "interview.db")}`,
 });
 
 export async function initDb() {

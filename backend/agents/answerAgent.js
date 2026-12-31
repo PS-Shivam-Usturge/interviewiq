@@ -21,7 +21,7 @@ export async function analyseAnswer({ question, answer, questionCategory, jdSumm
   }
 
   const safeAnswer   = sanitizeInput(answer, 2000);
-  const safeQuestion = sanitizeInput(question, 500);
+  const safeQuestion = sanitizeInput(question, 1000);
 
   // Prompts: backend/prompts/answerAgent/{system,user,resume-claims}.md
   const resumeClaims = resumeSummary?.skills?.length

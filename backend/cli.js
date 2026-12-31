@@ -175,6 +175,18 @@ program
         case "observation":
           line += `📋  Observation [${ev.severity}]: ${ev.observation}`;
           break;
+        case "interview_plan":
+          line += `🧭  Plan — focus on ${(ev.focusAreas || []).join("; ")}`;
+          break;
+        case "adaptation":
+          line += `🔀  Question agent: ${ev.changes?.length ? ev.changes.map(c => `${c.type} ${c.id}`).join(", ") : "kept the upcoming questions"}`;
+          break;
+        case "decision_rejected":
+          line += `⛔  Rejected ${ev.action}: ${ev.reasoning}`;
+          break;
+        case "concern_review":
+          line += `📋  Concerns checked: ${(ev.concerns || []).map(c => c.verdict).join(", ")}`;
+          break;
         case "session_complete":
           line += `✅  Interview complete — ${ev.answeredCount} questions${ev.concludedEarly ? " (concluded early)" : ""}`;
           break;

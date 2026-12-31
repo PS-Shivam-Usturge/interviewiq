@@ -1,7 +1,6 @@
 <!--
-reportAgent · optional block inserted as {{assessment}}
-Carries the lead interviewer agent's decision from its generate_final_report tool call.
+reportAgent · optional block inserted as {{assessment}} when the interviewer agent ended the interview early
 Variables: {{recommendation}} {{reasoning}}
 -->
-LEAD INTERVIEWER'S ASSESSMENT (preliminary recommendation: {{recommendation}}):
+LEAD INTERVIEWER'S ASSESSMENT (ended the interview early; preliminary recommendation: {{recommendation}}):
 {{reasoning}}

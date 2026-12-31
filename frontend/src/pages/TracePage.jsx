@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL || "";
 
 // ── Event rendering helpers ───────────────────────────────────────────────────
 
@@ -46,7 +46,11 @@ const TOOL_ICON = {
   conclude_interview_early: "🏁",
   note_cumulative_concern:  "📋",
   generate_final_report:    "📝",
+  read_full_answer:         "📖",
+  submit_report:            "📝",
 };
+
+const toolName = (t = "") => t.replace(/^mcp__.+?__/, "");
 
 function fmt(unixSec) {
   if (!unixSec) return "";
@@ -117,9 +121,9 @@ function EventCard({ ev, index }) {
       <div style={cardStyle("var(--accent)")}>
         <button style={expandBtn} onClick={() => setOpen(o => !o)}>
           <div style={cardHeader}>
-            <span style={{ fontSize: 16 }}>{TOOL_ICON[ev.tool?.replace("mcp__interview_tools__", "")] || "🔧"}</span>
+            <span style={{ fontSize: 16 }}>{TOOL_ICON[toolName(ev.tool)] || "🔧"}</span>
             <div style={{ flex: 1 }}>
-              <code style={{ fontSize: 13, color: "var(--accent)" }}>{ev.tool}</code>
+              <code style={{ fontSize: 13, color: "var(--accent)" }}>{toolName(ev.tool)}</code>
               <Tag label={ev.phase || "setup"} color="var(--accent)" />
             </div>
             <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
@@ -215,6 +219,92 @@ function EventCard({ ev, index }) {
             <span style={{ fontSize: 13, marginLeft: 8 }}>{ev.observation}</span>
           </div>
           <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (ev.event === "interview_plan") {
+    return (
+      <div style={cardStyle("var(--accent)")}>
+        <div style={cardHeader}>
+          <span style={{ fontSize: 16 }}>🧭</span>
+          <span style={{ fontWeight: 600, flex: 1 }}>Interview plan</span>
+          <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
+        </div>
+        <div style={expandBody}>
+          {ev.reasoning && <p style={reasoningStyle}>{ev.reasoning}</p>}
+          <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 4 }}>
+            {(ev.focusAreas || []).map(f => <Tag key={f} label={f} color="var(--accent)" />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (ev.event === "adaptation") {
+    const changes = ev.changes || [];
+    return (
+      <div style={cardStyle("var(--accent)")}>
+        <div style={cardHeader}>
+          <span style={{ fontSize: 16 }}>🔀</span>
+          <span style={{ fontWeight: 600, flex: 1 }}>
+            {changes.length ? "Question agent adapted the upcoming questions" : "Question agent kept the upcoming questions"}
+          </span>
+          <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
+        </div>
+        <div style={expandBody}>
+          {ev.brief && <p style={reasoningStyle}>Interviewer's request: {ev.brief}</p>}
+          {!changes.length && (ev.kept || ev.error) && <p style={{ ...reasoningStyle, marginTop: 8 }}>{ev.kept || `Not completed: ${ev.error}`}</p>}
+          {changes.map((c, i) => (
+            <div key={i} style={{ marginTop: 10, padding: "8px 12px", background: "var(--bg)", borderRadius: 6, borderLeft: "3px solid var(--accent)", fontSize: 13 }}>
+              <Tag label={c.type === "replaced" ? `Replaced · ${c.category}` : `Asked next · ${c.category}`} color="var(--accent)" />
+              {c.change && <Tag label={c.change.replace("_", " ")} color="var(--warning)" />}
+              {c.type === "replaced"
+                ? <>
+                    <p style={{ marginTop: 6, color: "var(--text-3)", textDecoration: "line-through" }}>{c.from}</p>
+                    <p style={{ marginTop: 4 }}>{c.to}</p>
+                  </>
+                : <p style={{ marginTop: 6 }}>{c.question}</p>}
+              {c.reasoning && <p style={{ ...reasoningStyle, marginTop: 6 }}>{c.reasoning}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (ev.event === "decision_rejected") {
+    return (
+      <div style={cardStyle("var(--warning)")}>
+        <div style={cardHeader}>
+          <span style={{ fontSize: 16 }}>⛔</span>
+          <div style={{ flex: 1 }}>
+            <Tag label={`Rejected: ${ev.action}`} color="var(--warning)" />
+            <span style={{ fontSize: 13, marginLeft: 8 }}>{ev.reasoning}</span>
+          </div>
+          <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (ev.event === "concern_review") {
+    const color = { upheld: "var(--danger)", partly_upheld: "var(--warning)", dismissed: "var(--success)" };
+    return (
+      <div style={cardStyle("var(--warning)")}>
+        <div style={cardHeader}>
+          <span style={{ fontSize: 16 }}>📋</span>
+          <span style={{ fontWeight: 600, flex: 1 }}>Report agent checked the recorded concerns</span>
+          <span style={{ fontSize: 11, color: "var(--text-3)" }}>{fmt(ev.time)}</span>
+        </div>
+        <div style={expandBody}>
+          {(ev.concerns || []).map((c, i) => (
+            <div key={i} style={{ marginTop: i ? 12 : 0, fontSize: 13 }}>
+              <Tag label={c.verdict.replace("_", " ")} color={color[c.verdict]} /> <span>{c.concern}</span>
+              <p style={{ ...reasoningStyle, marginTop: 4 }}>{c.evidence}</p>
+            </div>
+          ))}
         </div>
       </div>
     );

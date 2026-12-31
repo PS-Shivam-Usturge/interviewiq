@@ -10,6 +10,8 @@ export const AGENT_CONFIG = {
   timeoutMs:      Number(process.env.AGENT_TIMEOUT_MS       || 180_000), // per query() attempt
   // Orchestrator phases whose tools run whole sub-agents (setup → question bank, report → report writer)
   longTimeoutMs:  Number(process.env.AGENT_LONG_TIMEOUT_MS  || 360_000),
+  // Question adaptation happens while the candidate waits, so it gets a short limit
+  adaptTimeoutMs: Number(process.env.AGENT_ADAPT_TIMEOUT_MS || 90_000),
   retries:   Number(process.env.AGENT_RETRIES   ?? 1),        // extra attempts after the first
   model:     process.env.AGENT_MODEL || undefined,            // undefined = CLI default model
   // Thinking effort per role (low | medium | high). Lower = faster replies for the candidate.
@@ -17,6 +19,7 @@ export const AGENT_CONFIG = {
     extraction:   process.env.SUBAGENT_EFFORT     || "low",    // parseAgent, answerAgent, eval judge
     generation:   process.env.GENERATION_EFFORT   || "medium", // questionAgent, reportAgent
     orchestrator: process.env.ORCHESTRATOR_EFFORT || "medium", // lead interviewer decisions
+    adaptation:   process.env.ADAPTATION_EFFORT   || "low",    // questionAgent adapting questions mid-interview
   },
 };
 
@@ -61,9 +64,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * onMessage(msg) is called for every streamed SDK message.
  * shouldRetry() lets the caller veto a retry (e.g. the agent already made its decision
  * before the failure, so re-running would duplicate side effects).
+ * shouldStop(msg) ends the run early once the caller has its outcome (result is then null).
  * Returns { sessionId, result } where result is the final SDK result message.
  */
-export async function runQuery({ prompt, options, label = "query", onMessage, shouldRetry = () => true, timeoutMs = AGENT_CONFIG.timeoutMs, retries = AGENT_CONFIG.retries }) {
+export async function runQuery({ prompt, options, label = "query", onMessage, shouldRetry = () => true, shouldStop = () => false, timeoutMs = AGENT_CONFIG.timeoutMs, retries = AGENT_CONFIG.retries }) {
   const attempts = 1 + Math.max(0, retries);
   let lastErr;
 
@@ -79,6 +83,7 @@ export async function runQuery({ prompt, options, label = "query", onMessage, sh
         if (msg.type === "system" && msg.subtype === "init") sessionId = msg.session_id;
         if (msg.type === "result") result = msg;
         onMessage?.(msg);
+        if (shouldStop(msg)) break; // the caller has what it needs; leaving the loop closes the query
       }
       // An aborted stream can end quietly instead of throwing — treat it as a timeout
       if (abortController.signal.aborted) throw new Error("aborted");
@@ -86,7 +91,7 @@ export async function runQuery({ prompt, options, label = "query", onMessage, sh
         label, attempt, sessionId,
         ms:     Date.now() - started,
         turns:  result?.num_turns,
-        status: result?.subtype,
+        status: result?.subtype ?? "stopped_when_done",
       }, "Agent query finished");
       return { sessionId, result };
     } catch (err) {
