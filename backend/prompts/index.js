@@ -5,7 +5,7 @@ import { fileURLToPath } from "url";
 // ── Prompt templates ──────────────────────────────────────────────────────────
 // Every prompt the agents send lives in a Markdown file in this folder:
 //
-//   prompts/<agent>/<name>.md       e.g. prompts/answerAgent/system.md
+//   prompts/<agent>/<name>.md       e.g. prompts/answerScorer/system.md
 //
 // - *.system.md / system.md  → the agent's system prompt (role, rules, output format, tool policy)
 // - *.user.md   / user.md    → the user prompt template for one call (only the task + data)

@@ -1,9 +1,7 @@
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { agentQuery, AGENT_CONFIG } from "../agentClient.js";
-import { safeJsonParse } from "../llm.js";
+import { AGENT_CONFIG } from "../agentClient.js";
 import { sanitizeInput } from "../utils/sanitize.js";
-import { checkContract } from "./contracts.js";
 import { runAgentLoop, toolResult, toolError } from "./agentLoop.js";
 import { answerLabels } from "./interviewMemory.js";
 import { prompt, render } from "../prompts/index.js";
@@ -14,56 +12,8 @@ const log = logger.child({ component: "QuestionAgent" });
 const DIFFICULTIES = ["junior", "mid", "senior", "principal"];
 const list = (arr, n, sep = ", ") => (arr || []).slice(0, n).join(sep);
 
-// ── 1. Starting question bank ─────────────────────────────────────────────────
-// One writing task with one result, so it is a single model call.
-// Prompts: backend/prompts/questionAgent/{system,user,interviewer-plan}.md
-
-export async function generateQuestionBank({ jdSummary, resumeSummary, difficulty, focusAreas = [], strategy = "" }) {
-  // The interview plan from planInterview() — it decides what the questions target
-  const safeFocus    = (focusAreas || []).slice(0, 5).map(f => sanitizeInput(String(f), 120)).filter(Boolean);
-  const safeStrategy = sanitizeInput(strategy || "", 600);
-  const interviewerPlan = safeFocus.length || safeStrategy
-    ? render("questionAgent/interviewer-plan", {
-        focus_areas: safeFocus.join("; ") || "n/a",
-        strategy:    safeStrategy || "n/a",
-      })
-    : "";
-
-  const content = await agentQuery(
-    render("questionAgent/user", {
-      role_title:       sanitizeInput(jdSummary.role_title || "", 200),
-      seniority:        jdSummary.seniority_level ?? "",
-      required_skills:  list(jdSummary.required_skills, 8),
-      tech_stack:       list(jdSummary.tech_stack, 6),
-      responsibilities: list(jdSummary.key_responsibilities, 3, "; "),
-      candidate_name:   sanitizeInput(resumeSummary.candidate_name || "", 100),
-      current_title:    sanitizeInput(resumeSummary.current_title || "", 100),
-      years:            resumeSummary.years_total_experience ?? "unknown",
-      candidate_skills: list(resumeSummary.skills, 10),
-      achievements:     sanitizeInput(list(resumeSummary.notable_achievements, 4, "; "), 700) || "not stated",
-      difficulty:       DIFFICULTIES.includes(difficulty) ? difficulty : "mid",
-      interviewer_plan: interviewerPlan,
-    }),
-    { label: "questionAgent", systemPrompt: prompt("questionAgent/system"), effort: AGENT_CONFIG.effort.generation },
-  );
-  const bank = safeJsonParse(content, "question bank");
-
-  // Flatten into ordered array
-  const ordered = [
-    ...(bank.opening     || []),
-    ...(bank.technical   || []),
-    ...(bank.behavioural || []),
-    ...(bank.scenario    || []),
-    ...(bank.closing     || []),
-  ].map((q, idx) => ({ ...q, index: idx }));
-
-  if (ordered.length === 0) throw new Error("Question bank generation returned no questions");
-
-  log.info({ count: ordered.length, focusAreas: safeFocus }, "Generated question bank");
-  return checkContract("questionAgent", ordered);
-}
-
-// ── 2. Adapting the remaining questions (agent loop) ──────────────────────────
+// ── Adapting the remaining questions (agent loop) ─────────────────────────────
+// The first 8 questions are written at setup by steps/questionWriter.js.
 // Runs during the interview when the interviewer agent asks for it. The question agent
 // decides for itself: which past answers to re-read, whether to change anything, which
 // questions to replace or bring forward, and whether to go easier, harder or somewhere new.
@@ -196,8 +146,8 @@ export async function adaptQuestionBank({ questionBank, currentIndex, jdSummary 
     run = await runLoop({
       label: "questionAgent.adapt",
       serverName: "question_tools",
-      systemPrompt: prompt("questionAgent/adapt.system"),
-      prompt: render("questionAgent/adapt.user", {
+      systemPrompt: prompt("questionAgent/system"),
+      prompt: render("questionAgent/user", {
         role_title:       sanitizeInput(jdSummary.role_title || "the role", 200),
         seniority:        jdSummary.seniority_level ?? "",
         difficulty:       DIFFICULTIES.includes(difficulty) ? difficulty : "mid",

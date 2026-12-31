@@ -3,8 +3,8 @@ import logger from "../logger.js";
 
 const log = logger.child({ component: "Contracts" });
 
-// ── Sub-agent contracts ───────────────────────────────────────────────────────
-// One entry per sub-agent: what it is responsible for, what it must NOT do,
+// ── Contracts for agents and steps ───────────────────────────────────────────────────────
+// One entry per agent or step: what it is responsible for, what it must NOT do,
 // when the orchestrator hands work to it (handoffIn) and what must be true of
 // its output before the orchestrator continues (handoffOut).
 // The outputSchema is enforced leniently by checkContract(): values are coerced
@@ -27,8 +27,8 @@ export const CONTRACTS = {
     outputSchema: z.looseObject({ focus_areas: strList, strategy: z.coerce.string().catch("") }),
   },
 
-  parseAgent: {
-    file: "backend/agents/parseAgent.js",
+  documentParser: {
+    file: "backend/steps/documentParser.js",
     responsibility: "Turn raw JD and resume text into structured JSON summaries.",
     outOfScope: "Does not judge the candidate, score anything or generate questions.",
     tools: [],
@@ -49,13 +49,13 @@ export const CONTRACTS = {
     },
   },
 
-  questionAgent: {
-    file: "backend/agents/questionAgent.js",
-    responsibility: "Write the 8-question bank from the interview plan, and adapt the unasked questions during the interview.",
-    outOfScope: "Does not evaluate answers, follow up or end the interview.",
-    tools: ["read_answer", "update_questions"],
-    handoffIn: "Setup code asks for the bank; later the interviewer agent asks for changes with adapt_upcoming + adapt_brief.",
-    handoffOut: "Returns ≥1 question, each with category + question text. Adapting never changes asked questions, the closing question, or the number of questions.",
+  questionWriter: {
+    file: "backend/steps/questionWriter.js",
+    responsibility: "Write the first 8 questions from the interview plan.",
+    outOfScope: "Does not change questions once the interview has started.",
+    tools: [],
+    handoffIn: "Setup code calls it once, after planning.",
+    handoffOut: "Returns ≥1 question, each with category + question text; the session becomes active.",
     outputSchema: z.array(z.looseObject({
       id:       z.coerce.string().catch(""),
       category: z.coerce.string().catch("technical"),
@@ -64,8 +64,17 @@ export const CONTRACTS = {
     })).min(1),
   },
 
-  answerAgent: {
-    file: "backend/agents/answerAgent.js",
+  questionAgent: {
+    file: "backend/agents/questionAgent.js",
+    responsibility: "Adapt the unasked questions to what the candidate has shown.",
+    outOfScope: "Does not evaluate answers, follow up or end the interview.",
+    tools: ["read_answer", "update_questions"],
+    handoffIn: "The interviewer agent asks for changes with adapt_upcoming + adapt_brief.",
+    handoffOut: "Never changes asked questions, the closing question, or the number of questions. Checked by createBankEditor() instead of an output schema.",
+  },
+
+  answerScorer: {
+    file: "backend/steps/answerScorer.js",
     responsibility: "Score one answer (technical / communication / depth) and raise flags.",
     outOfScope: "Does not choose follow-up vs advance — that decision belongs to the orchestrator.",
     tools: [],
@@ -104,7 +113,7 @@ export const CONTRACTS = {
 };
 
 /**
- * Validate a sub-agent output against its contract.
+ * Validate an output against its contract.
  * Returns the coerced value on success; on failure logs the issues and returns the
  * original value unchanged (callers keep their existing error handling).
  */
@@ -115,6 +124,6 @@ export function checkContract(agent, data, part) {
   log.warn({
     agent, part,
     issues: parsed.error.issues.slice(0, 5).map(i => `${i.path.join(".") || "(root)"}: ${i.message}`),
-  }, "Sub-agent output violated its contract");
+  }, "Output violated its contract");
   return data;
 }

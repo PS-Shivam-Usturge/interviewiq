@@ -1,5 +1,5 @@
 <!--
-answerAgent · USER PROMPT TEMPLATE
+answerScorer · USER PROMPT TEMPLATE
 Variables: {{role_title}} {{seniority}} {{resume_claims}} (optional block, see resume-claims.md)
            {{category}} {{question}} {{answer}}
 -->

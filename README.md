@@ -60,7 +60,7 @@ write 8 questions           advance_to_next_question
 - **A free Groq API key** — [console.groq.com](https://console.groq.com) — used only for speech-to-text (Whisper)
 - A modern browser with microphone access (Chrome or Edge recommended)
 
-> All LLM reasoning (orchestrator, sub-agents, eval judge) runs on the Claude Agent SDK. The older `LLM_PROVIDER=groq|gemini` switch in `llm.js` is legacy and is **not** used by the agents.
+> All LLM reasoning (agents, single-call steps, eval judge) runs on the Claude Agent SDK. The older `LLM_PROVIDER=groq|gemini` switch in `llm.js` is legacy and is **not** used by the agents.
 >
 > **Usage limits:** Pro subscriptions have rolling usage limits. One full interview is ~20 Claude calls; one full eval run is ~60. Every call uses a lean configuration (no built-in tools, short system prompt) that strips the SDK's default ~33 tool definitions and long system prompt — a one-line test call dropped from ≈$0.13 to ≈$0.0005 of equivalent usage.
 
@@ -254,9 +254,9 @@ The report is generated once and cached — loading the page again does not re-r
                ┌────────────▼──┐    ┌───────────▼───────────┐
                │  Specialists  │    │      SQLite DB         │
                │               │    │  sessions table:       │
-               │  parseAgent   │    │  - question_bank       │
+               │documentParser │    │  - question_bank       │
                │  questionAgent│    │  - interview_memory    │
-               │  answerAgent  │    │  - agent_observations  │
+               │ answerScorer  │    │  - agent_observations  │
                │  reportAgent  │    │  answers table         │
                └────────┬──────┘    │  reports table         │
                         │           └────────────────────────┘
@@ -443,29 +443,30 @@ The agent cannot escalate its own permissions at runtime.
 | Retries | `AGENT_RETRIES` | 1 retry with back-off; never retried once the agent has already committed a decision (no duplicate side effects) |
 | Session resume fallback | `agentLoop.js` | Failed resume → one fresh session |
 | Safe failure modes | `interviewAgent.js`, `questionAgent.js`, `reportAgent.js` | Planning fails → questions written without a plan; interviewer fails → move on with a recorded reason; adapting fails → keep the current questions; report agent fails → report written with one plain call |
-| Output contracts | [`agents/contracts.js`](backend/agents/contracts.js) | Sub-agent JSON is validated with Zod; numbers coerced/clamped, missing arrays defaulted, violations logged instead of crashing the interview |
+| Output contracts | [`agents/contracts.js`](backend/agents/contracts.js) | Every step's JSON is validated with Zod; numbers coerced/clamped, missing arrays defaulted, violations logged instead of crashing the interview |
 | Thinking effort | `SUBAGENT_EFFORT` / `GENERATION_EFFORT` / `ORCHESTRATOR_EFFORT` / `ADAPTATION_EFFORT` | low / medium / medium / low — keeps each candidate turn responsive |
 
 ---
 
-## Sub-agents
+## Agents and single-call steps
 
-The **interviewer agent** ([`interviewAgent.js`](backend/agents/interviewAgent.js)) works with four specialists. Two of them are agents that make their own decisions; two are single model calls, because their job has no choices in it and should give the same result every time.
+The **interviewer agent** ([`interviewAgent.js`](backend/agents/interviewAgent.js)) works with two more agents and three single-call steps. Agents make their own decisions and live in `backend/agents/`. Steps are one model call each and live in `backend/steps/`: their job has no choices in it and should give the same result every time, so they are not called agents.
 
-| Specialist | Type | Responsible for | Not responsible for |
+| Name | Type | Responsible for | Not responsible for |
 |---|---|---|---|
-| `parseAgent` | Single call | JD + resume → structured summaries | Judging or scoring |
-| `questionAgent` | Single call for the first 8 questions; **agent** when adapting them | What to ask, and at what level | Scoring, follow-ups, ending the interview |
-| `answerAgent` | Single call | Scoring one answer (0-10 ×3) + flags | Choosing what happens next |
+| `documentParser` | Single call | JD + resume → structured summaries | Judging or scoring |
+| `questionWriter` | Single call | Writing the first 8 questions from the interview plan | Changing them later |
+| `questionAgent` | **Agent** | Changing the unasked questions during the interview | Scoring, follow-ups, ending the interview |
+| `answerScorer` | Single call | Scoring one answer (0-10 ×3) + flags | Choosing what happens next |
 | `reportAgent` | **Agent** | Checking the evidence, reviewing concerns, writing the report | Re-scoring answers |
 
 Responsibilities and handoffs are declared in [`backend/agents/contracts.js`](backend/agents/contracts.js), and every output is validated against its contract.
 
 ---
 
-### `parseAgent` — document understanding
+### `documentParser` — document understanding
 
-**File:** `backend/agents/parseAgent.js`  
+**File:** `backend/steps/documentParser.js`  
 **Called by:** `/api/parse`, or `setupInterview()` when summaries are missing  
 **When:** Once per session during the setup phase
 
@@ -478,26 +479,32 @@ Receives raw JD and resume text (after sanitization). Makes two separate LLM cal
 
 ---
 
-### `questionAgent` — interview planning
+### `questionWriter` — the first 8 questions
 
-**File:** `backend/agents/questionAgent.js`  
-**Called by:** `setupInterview()` to write the questions; `processAnswer()` to adapt them  
-**When:** Once after planning, then during the interview whenever the interviewer agent asks
+**File:** `backend/steps/questionWriter.js`  
+**Called by:** `setupInterview()`  
+**When:** Once, after planning
 
-Receives both summaries, the chosen difficulty level, and the interview plan (`focusAreas` + `strategy` from `planInterview()`). Returns exactly 8 questions; technical questions target the focus areas. The question bank is saved to SQLite and used for the entire interview.
+Receives both summaries, the chosen difficulty level, and the interview plan (`focusAreas` + `strategy` from `planInterview()`). Returns exactly 8 questions; technical questions target the focus areas. The question bank is saved to SQLite as the starting set; the question agent can change the unasked ones.
 
 **Input:** `{ jdSummary, resumeSummary, difficulty, focusAreas?, strategy? }`  
-**Output:** `{ questions: [{ id, category, question, intent, difficulty, follow_ups[] }], strategy, focusAreas[] }`
+**Output:** `[{ id, index, category, question, intent, good_answer_signals[], follow_ups[] }]`
 
 Category distribution: `opening` (2), `technical` (3), `behavioural` (1), `scenario` (1), `closing` (1).
 
-**Adapting:** `adaptQuestionBank()` runs the question agent on the unasked questions (see [Adapting the questions](#adapting-the-questions-during-the-interview)).
+### `questionAgent` — changing the upcoming questions
+
+**File:** `backend/agents/questionAgent.js`  
+**Called by:** `processAnswer()`, when the interviewer agent asks for new questions  
+**When:** During the interview, only when the answers give a reason to
+
+See [Adapting the questions during the interview](#adapting-the-questions-during-the-interview).
 
 ---
 
-### `answerAgent` — per-answer evaluation
+### `answerScorer` — per-answer evaluation
 
-**File:** `backend/agents/answerAgent.js`  
+**File:** `backend/steps/answerScorer.js`  
 **Called by:** `processAnswer()`, before the interviewer agent decides  
 **When:** Once per submitted answer (including follow-ups)
 
@@ -506,7 +513,7 @@ Receives the question, the candidate's transcript, and a summary of prior answer
 **Input:** `{ question, answer, questionCategory, jdSummary, resumeSummary? }` — `question` is the follow-up text when answering a follow-up; `resumeSummary` lets it detect `contradicts_resume`. Answers under 4 words are flagged `no_answer` deterministically (no LLM call).  
 **Output:** `{ score_technical, score_communication, score_depth, overall_score, flags[], strength_points[], gap_points[], analysis }`
 
-**Flags raised:** `vague`, `no_examples`, `evasive`, `inaccurate`, `overconfident`, `underconfident`, `contradicts_resume` (each defined in [`answerAgent/system.md`](backend/prompts/answerAgent/system.md)), plus `no_answer`, set by code.
+**Flags raised:** `vague`, `no_examples`, `evasive`, `inaccurate`, `overconfident`, `underconfident`, `contradicts_resume` (each defined in [`answerScorer/system.md`](backend/prompts/answerScorer/system.md)), plus `no_answer`, set by code.
 
 ---
 
@@ -527,7 +534,7 @@ Receives the scored answers (as excerpts, with averages calculated in code), the
 
 ## Prompt design: system and user prompts
 
-Every prompt lives in a Markdown template in [`backend/prompts/`](backend/prompts/), never inline in agent code. Each agent has its own pair:
+Every prompt lives in a Markdown template in [`backend/prompts/`](backend/prompts/), never inline in code. Each agent and step has its own pair:
 
 | Part | Holds | Changes per call? |
 |---|---|---|
@@ -539,25 +546,26 @@ Every prompt lives in a Markdown template in [`backend/prompts/`](backend/prompt
 backend/prompts/
 ├── index.js                      prompt(name) + render(name, vars): fills {{placeholders}}, throws if one is missing
 ├── orchestrator/                 plan.system/.user (setup) · system.md (how the interviewer decides) · answer.user.md · memory, options
-├── parseAgent/                   jd.system/.user · resume.system/.user
-├── questionAgent/                system.md + user.md (first 8 questions) · interviewer-plan.md · adapt.system/.user (adapting)
-├── answerAgent/                  system.md (scoring rules, JSON format) · user.md · resume-claims.md
+├── documentParser/                   jd.system/.user · resume.system/.user
+├── questionWriter/               system.md + user.md (first 8 questions) · interviewer-plan.md
+├── questionAgent/                system.md (how to decide) · user.md
+├── answerScorer/                  system.md (scoring rules, JSON format) · user.md · resume-claims.md
 └── reportAgent/                  system.md (how to work, calibration, fields) · user.md · observations.md · assessment.md · json-only.md
 ```
 
 How a call is built (example: the answer scorer):
 
 ```js
-agentQuery(
-  render("answerAgent/user", { role_title, seniority, resume_claims, category, question, answer }),  // user prompt
-  { systemPrompt: prompt("answerAgent/system") },                                                    // system prompt
+askModel(
+  render("answerScorer/user", { role_title, seniority, resume_claims, category, question, answer }),  // user prompt
+  { systemPrompt: prompt("answerScorer/system") },                                                    // system prompt
 );
 ```
 
 - Templates are loaded once at startup, so a missing file fails immediately, not mid-interview.
 - A leading `<!-- … -->` comment documents each file's variables and is never sent to the model.
 - Values are inserted once and never re-scanned, so candidate text containing `{{…}}` stays literal.
-- Agents pass information to each other through **data, not prompts**: the interview plan fills `questionAgent/interviewer-plan.md`, the interviewer's `adapt_brief` fills `questionAgent/adapt.user.md`, and recorded concerns fill `reportAgent/observations.md`.
+- Agents pass information to each other through **data, not prompts**: the interview plan fills `questionWriter/interviewer-plan.md`, the interviewer's `adapt_brief` fills `questionAgent/user.md`, and recorded concerns fill `reportAgent/observations.md`.
 - Untrusted text (JD, resume, answers) only ever appears in user prompts; the system prompts state that it is data, never instructions (prompt-injection defence).
 
 ---
@@ -910,7 +918,7 @@ interview-agent health
 
 ### `interview-agent parse --jd <file> --resume <file>`
 
-Uploads a JD and resume, runs the parse agent, and returns structured summaries. Accepts PDF, DOCX, or TXT files.
+Uploads a JD and resume, runs the document parser, and returns structured summaries. Accepts PDF, DOCX, or TXT files.
 
 ```bash
 interview-agent parse --jd ./job-description.pdf --resume ./cv.pdf
@@ -998,7 +1006,7 @@ interviewiq/
 │   ├── cli.js                  # `interview-agent` CLI
 │   ├── .env.example            # Copy to .env, fill in keys
 │   ├── .npmrc                  # legacy-peer-deps (openai@4 vs zod@4 peer conflict)
-│   ├── prompts/                # system + user prompt templates (Markdown) per agent, render() formatter
+│   ├── prompts/                # system + user prompt templates (Markdown) per agent and step, render() formatter
 │   ├── a2a/
 │   │   ├── agentCard.js        # A2A agent card (skills, interface, security scheme)
 │   │   ├── executor.js         # A2A AgentExecutor → same session functions as the UI
@@ -1009,13 +1017,15 @@ interviewiq/
 │   │   ├── agentLoop.js        # Shared Claude Agent SDK tool loop (retry, resume, allow-list)
 │   │   ├── decisionGate.js     # One valid decision per answer, enforced in code
 │   │   ├── interviewMemory.js  # Context engineering — compact carried-forward interview state
-│   │   ├── contracts.js        # Sub-agent responsibilities, handoff criteria, output schemas
+│   │   ├── contracts.js        # Responsibilities, handoff criteria, output schemas for agents and steps
 │   │   ├── sessionManager.js   # Session lifecycle — DB reads, API response shaping, shared report flow
-│   │   ├── parseAgent.js       # Summarises JD and resume into structured JSON
-│   │   ├── questionAgent.js    # Writes 8 tailored questions; agent that adapts the unasked ones
-│   │   ├── answerAgent.js      # Scores answers (technical/communication/depth) + flags
+│   │   ├── questionAgent.js    # Agent that adapts the unasked questions during the interview
 │   │   ├── reportAgent.js      # Agent that checks the evidence and writes the report; caching
 │   │   └── parser.js           # File text extraction (pdf-parse + mammoth)
+│   ├── steps/                  # single model calls with no decisions to make (not agents)
+│   │   ├── documentParser.js   # Summarises JD and resume into structured JSON
+│   │   ├── questionWriter.js   # Writes the first 8 questions from the interview plan
+│   │   └── answerScorer.js     # Scores answers (technical/communication/depth) + flags
 │   ├── db/
 │   │   ├── database.js         # LibSQL init, 3-table schema, auto-migration on startup
 │   │   └── sessionStore.js     # All DB CRUD: createSession, getSession, saveAnswer, etc.
@@ -1125,7 +1135,7 @@ rm backend/db/interview.db
 | Text-to-speech | Browser `SpeechSynthesis` API — no API key or internet required |
 | Database | SQLite via `@libsql/client` |
 | File parsing | `pdf-parse` (PDF), `mammoth` (DOCX) |
-| Schema validation | Zod (tool parameter definitions + sub-agent output contracts) |
+| Schema validation | Zod (tool parameter definitions + output contracts) |
 | Logging | pino (structured JSON) |
 
 ---
@@ -1238,7 +1248,7 @@ Defence in depth:
 
 **What evals are:** normal unit tests check exact outputs, but an LLM's output is different every run. Evals are repeatable test cases that check *properties* of the output instead — "a vague answer is flagged `vague`", "a strong answer scores ≥7", "the agent follows up on an evasive answer" — plus an **LLM judge** that grades quality against a written rubric. Run them after every prompt or code change to see whether the agent got better or worse.
 
-The suite covers every agent, **the orchestration logic and the agents' decisions** without needing the web server or a real interview. It uses Claude through the same Agent SDK path as production.
+The suite covers every agent and step, **the orchestration logic and the agents' decisions** without needing the web server or a real interview. It uses Claude through the same Agent SDK path as production.
 
 ```
 evals/
@@ -1246,13 +1256,14 @@ evals/
 ├── baseline.json           # saved "known good" run used by the regression gate
 ├── rubric.md               # human-readable judge rubric (machine copy: judge/rubrics.js)
 ├── judge/
-│   ├── evalAgent.js        # LLM-as-judge: free-form, rubric, reference-guided, pairwise (position-swapped)
+│   ├── llmJudge.js        # LLM-as-judge: free-form, rubric, reference-guided, pairwise (position-swapped)
 │   └── rubrics.js
 ├── harness.js              # runs the real interview code with a scripted agent, or live over several answers
 ├── cases/                  # test dataset — 95 cases
-│   ├── parseAgent.cases.js       (12)
-│   ├── questionAgent.cases.js    (16, 3 on adapting questions)
-│   ├── answerAgent.cases.js      (11)
+│   ├── documentParser.cases.js       (12)
+│   ├── questionWriter.cases.js   (13)
+│   ├── questionAgent.cases.js    (3)
+│   ├── answerScorer.cases.js      (11)
 │   ├── reportAgent.cases.js      (13)
 │   ├── orchestrator.cases.js     (19 decision, setup and multi-turn cases + 1 memory case)
 │   └── interviewRules.cases.js   (23, scripted: no model calls, about 2 seconds)
@@ -1294,11 +1305,12 @@ Workflow: make a change → `npm run eval` → if both gates pass and the result
 
 ### What is evaluated
 
-| Agent | Example checks | Judge |
+| Part | Example checks | Judge |
 |---|---|---|
-| parseAgent | role title, skills, seniority, candidate name, no crash on junk input | — |
-| questionAgent | exactly 8, all categories, unique, non-empty intent, **the interview plan steers the questions**; adapting: harder after strong answers, easier after weak ones, no change when they fit | rubrics `question_bank` and `adaptation`; **pairwise vs golden bank (A/B swapped)**; free-form relevance |
-| answerAgent | strong ≥7, vague ≤5 + flagged, evasive flagged, contradicts-resume flagged, empty → `no_answer` | **reference-guided** rubric `answer_evaluation` |
+| documentParser | role title, skills, seniority, candidate name, no crash on junk input | — |
+| questionWriter | exactly 8, all categories, unique, non-empty intent, **the interview plan steers the questions** | rubric `question_bank`; **pairwise vs golden bank (A/B swapped)**; free-form relevance |
+| questionAgent | harder after strong answers, easier after weak ones, no change when they fit; limits always kept | rubric `adaptation` |
+| answerScorer | strong ≥7, vague ≤5 + flagged, evasive flagged, contradicts-resume flagged, empty → `no_answer` | **reference-guided** rubric `answer_evaluation` |
 | reportAgent | score ranges, high scores → hire, low → no_hire, headline/confidence/skill ratings; **opens cut-off answers; upholds supported concerns and dismisses unsupported ones** | rubric `report` on a mixed interview with agent observations |
 | orchestrator (interviewer agent + setup) | vague → follow-up, strong → advance, no 2nd follow-up, closing → advance, no early stop at Q2, evasive → follow-up, follow-up answer judged against the follow-up asked, weak history → no positive verdict, contradiction acted on; **exactly one decision; justified early end; no early end for a strong candidate; asks for new questions only when needed; three-answer interview where Q3 contradicts Q1**; memory compaction | rubric `followup_question` |
 
@@ -1315,17 +1327,17 @@ See [`evals/rubric.md`](evals/rubric.md) for the rubric anchors and the judge-bi
 
 The test suite above answers *"does it still work?"* (pass/fail). The scorecard answers *"how good is each agent, and why?"* It runs the agents on three different role/resume pairs: a senior payments engineer (strong match), a .NET developer applying for an AI engineer role (skills mismatch) and a graduate applying for a junior data analyst role.
 
-| Agent | How the score is calculated | Score | Target |
+| Part | How the score is calculated | Score | Target |
 |---|---|---|---|
-| parseAgent | Average of 12 checks per scenario against the answer key, including skills missed and skills the document does not state | 99 | 90 |
-| questionAgent | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 99 | 95 |
-| answerAgent | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference (18 answers) | 96 | 95 |
+| documentParser | Average of 12 checks per scenario against the answer key, including skills missed and skills the document does not state | 99 | 90 |
+| questionWriter | 50% rules (count, mix, duplicates, key topics, use of background) + 50% LLM judge | 99 | 95 |
+| answerScorer | 50% within ±1 of the reference score + 25% correct flags + 25% same ranking as the reference (18 answers) | 96 | 95 |
 
 Scores are the average of 3 runs. Targets are judgement calls agreed before a run: parsing is factual, so it started at 90; questions and answers involve judgement, so they started at 80 and were raised to 95 after review.
 
 [`evals/results/scorecard.md`](evals/results/scorecard.md) gives the verdict, the reasons and the evidence behind every number. The report agent, the interviewer agent and question adaptation make judgement calls without a single correct answer, so they are covered by behaviour tests and the LLM judge instead.
 
-**What it found:** the first answerAgent run scored 75. Only 4 of 9 answers got the right flags, because the prompt listed the flags without defining them. After adding a flag guide to `answerAgent/system.md` it scored 83, with 7 of 9 correct.
+**What it found:** the first answerScorer run scored 75. Only 4 of 9 answers got the right flags, because the prompt listed the flags without defining them. After adding a flag guide to `answerScorer/system.md` it scored 83, with 7 of 9 correct.
 
 The remaining gap was average answers, all marked 4/10 because the prompt never said what a 4, 6 or 8 means. We added a scoring scale to the prompt, plus 9 new answers whose reference scores were set before any run. Same answers, old prompt vs new:
 
@@ -1336,11 +1348,11 @@ The remaining gap was average answers, all marked 4/10 because the prompt never 
 
 The new answers were easier (the old prompt also scored them correctly), so the original 9 show the real improvement: 81 → 94. Still open: the agent sometimes adds an extra flag to weak answers.
 
-**questionAgent:** it never received the candidate's achievements, although parseAgent extracts them, so questions leaned on skills alone. It now gets them, and its prompt asks for full coverage of the role's responsibilities and one thing per question. The scorecard's topic check also missed word forms such as "mentored"; the saved questions of all runs were re-marked with the corrected check. Same check, three runs each: 98, 97, 97 before, 100, 96, 99 after.
+**questionWriter:** it never received the candidate's achievements, although documentParser extracts them, so questions leaned on skills alone. It now gets them, and its prompt asks for full coverage of the role's responsibilities and one thing per question. The scorecard's topic check also missed word forms such as "mentored"; the saved questions of all runs were re-marked with the corrected check. Same check, three runs each: 98, 97, 97 before, 100, 96, 99 after.
 
-**parseAgent:** a full interview showed that it worked out the .NET candidate's experience from job dates (7 years) although the resume states 5, so an honest answer of "five years" was flagged `contradicts_resume`. The scorecard missed it because it accepted 5 to 7. The prompt now uses the stated number and the check is exact.
+**documentParser:** a full interview showed that it worked out the .NET candidate's experience from job dates (7 years) although the resume states 5, so an honest answer of "five years" was flagged `contradicts_resume`. The scorecard missed it because it accepted 5 to 7. The prompt now uses the stated number and the check is exact.
 
-**Is it consistent?** Three full runs with the same prompts ([`evals/results/runs/consistency.md`](evals/results/runs/consistency.md)): parseAgent 99, 99, 99; questionAgent 98, 99, 99; answerAgent 97, 95, 97. The answer agent gave all 18 answers the same score in every run; the small differences come from its flags.
+**Is it consistent?** Three full runs with the same prompts ([`evals/results/runs/consistency.md`](evals/results/runs/consistency.md)): documentParser 99, 99, 99; questionWriter 98, 99, 99; answerScorer 97, 95, 97. The answer scorer gave all 18 answers the same score in every run; the small differences come from its flags.
 
 **Limits:** three scenarios is a small sample; the documents are short, clean text; the flag guide and scoring scale were written after seeing results on the original 9 answers; and the reference scores are currently an AI draft, not a person's. To replace them, have an interviewer fill in `SCORING_SHEET.md`, copy the numbers and their name into `reference-scores.json`, and run `npm run eval:scorecard -- --only answer`.
 
@@ -1360,7 +1372,7 @@ Every run writes `evals/results/results.json` (all cases, failure reasons, judge
 
 **Per-agent failures**
 
-A single agent failing 3+ cases usually means a prompt regression or a changed output schema. Focus on which agent is failing — if `answerAgent` has 4 failures, check `backend/agents/answerAgent.js` rather than the others. Orchestrator failures point at `interviewAgent.js` (prompt, tool descriptions or guards).
+A single agent failing 3+ cases usually means a prompt regression or a changed output schema. Focus on which agent is failing — if `answerScorer` has 4 failures, check `backend/steps/answerScorer.js` rather than the others. Orchestrator failures point at `interviewAgent.js` (prompt, tool descriptions or guards).
 
 **LLM-judge failures**
 
@@ -1368,13 +1380,13 @@ A judge failure means the output is structurally correct but the quality is poor
 
 **Flaky cases vs. broken cases**
 
-Run the suite twice. A case that fails consistently is broken. A case that fails once in five runs is flaky. Flaky cases in `answerAgent` usually mean the LLM produced a score slightly outside the expected range — tighten the range assertion or update the fixture to be less ambiguous.
+Run the suite twice. A case that fails consistently is broken. A case that fails once in five runs is flaky. Flaky cases in `answerScorer` usually mean the LLM produced a score slightly outside the expected range — tighten the range assertion or update the fixture to be less ambiguous.
 
 **Common failure patterns and fixes**
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `field_exists` failures on all cases for one agent | Agent returned a string instead of JSON | Check `safeJsonParse` in `llm.js` and the contract warnings in the logs (`Sub-agent output violated its contract`) |
+| `field_exists` failures on all cases for one agent | Agent returned a string instead of JSON | Check `safeJsonParse` in `llm.js` and the contract warnings in the logs (`Output violated its contract`) |
 | Orchestrator `action` wrong | Prompt/tool descriptions changed, or memory text misleading | Run `--only orchestrator` with `LOG_LEVEL=info` to see each tool call and its `reasoning` |
 | `number_gte` failure on a score assertion | LLM scored a "strong" answer lower than expected | Adjust the fixture answer to be more clearly strong, or widen the assertion range |
 | `array_min_length` failure on `required_skills` | Short/vague JD fixture returned fewer skills | Update the fixture JD to be more detailed |
@@ -1388,7 +1400,7 @@ Add entries to `evals/cases/<agent>.cases.js` following the same structure:
 {
   id: "answer-012",
   description: "Answer with specific metrics scores depth >= 7",
-  agent: "answerAgent",
+  agent: "answerScorer",
   fn: "analyseAnswer",
   input: {
     question: "Describe a system you scaled to handle 10x traffic.",
@@ -1459,7 +1471,7 @@ These are the highest-priority items to address before running this system in a 
 - **Concurrent answer protection** — wrap each `POST /session/:id/answer` handler in an optimistic lock: read the current `updated_at` timestamp, run the agent, then update only if `updated_at` hasn't changed. Reject with 409 if it has.
 - **Persistent rate limiting** — replace in-memory `express-rate-limit` with a Redis store (`rate-limit-redis`) so limits survive restarts and work across multiple server instances.
 - **Agent timeout recovery** — timeouts, retries and safe fallbacks exist (see [Reliability controls](#reliability-controls)); a `processing` status flag would additionally let a second request detect an in-flight turn.
-- **Stricter output contracts** — contracts currently coerce and log; a strict mode could reject and re-ask the sub-agent with the validation errors.
+- **Stricter output contracts** — contracts currently coerce and log; a strict mode could reject and re-ask the model with the validation errors.
 - **Persistent A2A task store** — use `DatabaseTaskStore` from `@a2a-js/sdk/server/database` (SQLite) and enable streaming (`SendStreamingMessage`) for live progress during the 1-2 minute setup.
 
 ### Scalability
@@ -1471,5 +1483,5 @@ These are the highest-priority items to address before running this system in a 
 ### Observability
 
 - **Log aggregation** — pipe pino JSON output to a log aggregator (Loki, Datadog, CloudWatch). Add a `sessionId` field to every log line for per-interview filtering.
-- **Distributed tracing** — instrument `agentQuery()` and each sub-agent call with OpenTelemetry spans so you can see end-to-end latency per interview step in a trace viewer.
+- **Distributed tracing** — instrument `askModel()` and `runAgentLoop()` with OpenTelemetry spans so you can see end-to-end latency per interview step in a trace viewer.
 - **Eval in CI** — run `npm run eval` (exit code 1 on a failed gate) as a CI step on every push to catch prompt regressions before deployment. Store the OAuth token as a CI secret.

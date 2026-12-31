@@ -29,19 +29,20 @@ process.env.LOG_LEVEL ??= "warn"; // keep agent logs out of the eval output (set
 process.env.INTERVIEW_DB_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "interviewiq-eval-")), "eval.db").replace(/\\/g, "/");
 
 // Dynamic imports so LOG_LEVEL is applied before the backend logger is created
-const { summariseJD, summariseResume } = await import("../backend/agents/parseAgent.js");
-const { generateQuestionBank }         = await import("../backend/agents/questionAgent.js");
-const { analyseAnswer }                = await import("../backend/agents/answerAgent.js");
+const { summariseJD, summariseResume } = await import("../backend/steps/documentParser.js");
+const { generateQuestionBank }         = await import("../backend/steps/questionWriter.js");
+const { analyseAnswer }                = await import("../backend/steps/answerScorer.js");
 const { buildReport, writeReport }     = await import("../backend/agents/reportAgent.js");
 const { processAnswer, planInterview, setupInterview } = await import("../backend/agents/interviewAgent.js");
 const { createMemory, recordTurn, renderMemory } = await import("../backend/agents/interviewMemory.js");
 const { shortToolName }                = await import("../backend/agents/agentLoop.js");
 const harness                          = await import("./harness.js");
-const { judgeWithLLM, judgeRubric, judgePairwise } = await import("./judge/evalAgent.js");
+const { judgeWithLLM, judgeRubric, judgePairwise } = await import("./judge/llmJudge.js");
 
-const { default: parseAgentCases }    = await import("./cases/parseAgent.cases.js");
+const { default: documentParserCases }    = await import("./cases/documentParser.cases.js");
+const { default: questionWriterCases } = await import("./cases/questionWriter.cases.js");
 const { default: questionAgentCases } = await import("./cases/questionAgent.cases.js");
-const { default: answerAgentCases }   = await import("./cases/answerAgent.cases.js");
+const { default: answerScorerCases }   = await import("./cases/answerScorer.cases.js");
 const { default: reportAgentCases }   = await import("./cases/reportAgent.cases.js");
 const { default: orchestratorCases }  = await import("./cases/orchestrator.cases.js");
 const { default: interviewRuleCases } = await import("./cases/interviewRules.cases.js");
@@ -67,13 +68,13 @@ const saveBaseline = argv.includes("--save-baseline");
 // ── Agent function registry ──────────────────────────────────────────────────
 
 async function callAgent(agentName, fnName, input) {
-  if (agentName === "parseAgent") {
+  if (agentName === "documentParser") {
     if (fnName === "summariseJD")     return summariseJD(input.text);
     if (fnName === "summariseResume") return summariseResume(input.text);
   }
-  if (agentName === "questionAgent" && fnName === "generateQuestionBank") return generateQuestionBank(input);
+  if (agentName === "questionWriter" && fnName === "generateQuestionBank") return generateQuestionBank(input);
   if (agentName === "questionAgent" && fnName === "adapt")               return harness.adapt(input);
-  if (agentName === "answerAgent"   && fnName === "analyseAnswer")        return analyseAnswer(input);
+  if (agentName === "answerScorer"   && fnName === "analyseAnswer")        return analyseAnswer(input);
   if (agentName === "reportAgent"   && fnName === "buildReport")          return buildReport(input);
   if (agentName === "reportAgent"   && fnName === "writeReport") {
     const r = await writeReport(input);
@@ -250,7 +251,7 @@ async function runAssertions(result, assertions, caseId, judgeLog) {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 const allCases = [
-  ...parseAgentCases, ...questionAgentCases, ...answerAgentCases,
+  ...documentParserCases, ...questionWriterCases, ...questionAgentCases, ...answerScorerCases,
   ...reportAgentCases, ...orchestratorCases, ...interviewRuleCases,
 ].filter(tc => !only.length || only.includes(tc.agent) || (tc.agent === "interviewMemory" && only.includes("orchestrator")));
 
@@ -373,7 +374,7 @@ Run at ${r.runAt} · ${r.summary.total} cases · LLM judge ${r.judge ? "on" : "o
 
 **${r.summary.passed}/${r.summary.total} passed (${pct(r.summary.passRate)})**
 
-| Agent | Passed | Pass rate |
+| Part | Passed | Pass rate |
 |---|---|---|
 ${Object.entries(r.byAgent).map(([a, s]) => `| ${a} | ${s.passed}/${s.total} | ${pct(s.passRate)} |`).join("\n")}
 

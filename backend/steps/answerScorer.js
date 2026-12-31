@@ -1,7 +1,7 @@
-import { agentQuery } from "../agentClient.js";
+import { askModel } from "../agentClient.js";
 import { safeJsonParse } from "../llm.js";
 import { sanitizeInput } from "../utils/sanitize.js";
-import { checkContract } from "./contracts.js";
+import { checkContract } from "../agents/contracts.js";
 import { prompt, render } from "../prompts/index.js";
 
 export async function analyseAnswer({ question, answer, questionCategory, jdSummary = {}, resumeSummary }) {
@@ -23,17 +23,17 @@ export async function analyseAnswer({ question, answer, questionCategory, jdSumm
   const safeAnswer   = sanitizeInput(answer, 2000);
   const safeQuestion = sanitizeInput(question, 1000);
 
-  // Prompts: backend/prompts/answerAgent/{system,user,resume-claims}.md
+  // Prompts: backend/prompts/answerScorer/{system,user,resume-claims}.md
   const resumeClaims = resumeSummary?.skills?.length
-    ? render("answerAgent/resume-claims", {
+    ? render("answerScorer/resume-claims", {
         current_title: resumeSummary.current_title || "",
         years:         resumeSummary.years_total_experience ?? "?",
         skills:        sanitizeInput(resumeSummary.skills.slice(0, 12).join(", "), 600),
       })
     : "";
 
-  const content = await agentQuery(
-    render("answerAgent/user", {
+  const content = await askModel(
+    render("answerScorer/user", {
       role_title:    jdSummary?.role_title ?? "",
       seniority:     jdSummary?.seniority_level ?? "",
       resume_claims: resumeClaims,
@@ -41,7 +41,7 @@ export async function analyseAnswer({ question, answer, questionCategory, jdSumm
       question:      safeQuestion,
       answer:        safeAnswer,
     }),
-    { label: "answerAgent", systemPrompt: prompt("answerAgent/system") },
+    { label: "answerScorer", systemPrompt: prompt("answerScorer/system") },
   );
-  return checkContract("answerAgent", safeJsonParse(content, "answer analysis"));
+  return checkContract("answerScorer", safeJsonParse(content, "answer analysis"));
 }

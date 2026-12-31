@@ -1,6 +1,6 @@
-// Uses agentQuery from the existing Claude Agent SDK wrapper — same OAuth token,
-// same function the production sub-agents use (no tools, single turn).
-import { agentQuery } from "../../backend/agentClient.js";
+// Uses askModel from the existing Claude Agent SDK wrapper — same OAuth token,
+// same function the production steps use (no tools, single turn).
+import { askModel } from "../../backend/agentClient.js";
 import { safeJsonParse } from "../../backend/llm.js";
 import { RUBRICS, renderRubric } from "./rubrics.js";
 
@@ -17,7 +17,7 @@ const JUDGE_SYSTEM = `You are a strict, impartial evaluator of AI agent outputs 
 Score only against the rubric you are given. Longer or more confident text is NOT better by default.
 Quote or point to concrete evidence before giving any score. Respond with valid JSON only — no markdown.`;
 
-const ask = (prompt) => agentQuery(prompt, { label: "evalJudge", systemPrompt: JUDGE_SYSTEM });
+const ask = (prompt) => askModel(prompt, { label: "evalJudge", systemPrompt: JUDGE_SYSTEM });
 
 /** Free-form judge used by legacy `llm_judge` assertions. Returns { pass, score, reason }. */
 export async function judgeWithLLM(prompt) {

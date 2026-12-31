@@ -9,17 +9,22 @@
     "passRate": 1
   },
   "byAgent": {
-    "parseAgent": {
+    "documentParser": {
       "total": 12,
       "passed": 12,
       "passRate": 1
     },
-    "questionAgent": {
-      "total": 16,
-      "passed": 16,
+    "questionWriter": {
+      "total": 13,
+      "passed": 13,
       "passRate": 1
     },
-    "answerAgent": {
+    "questionAgent": {
+      "total": 3,
+      "passed": 3,
+      "passRate": 1
+    },
+    "answerScorer": {
       "total": 11,
       "passed": 11,
       "passRate": 1
@@ -63,7 +68,7 @@
   "cases": [
     {
       "id": "parse-001",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Valid SWE JD extracts role_title",
       "pass": true,
       "failures": [],
@@ -72,7 +77,7 @@
     },
     {
       "id": "parse-002",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Valid SWE JD extracts required_skills array with ≥3 items",
       "pass": true,
       "failures": [],
@@ -81,7 +86,7 @@
     },
     {
       "id": "parse-003",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Valid SWE JD extracts tech_stack",
       "pass": true,
       "failures": [],
@@ -90,7 +95,7 @@
     },
     {
       "id": "parse-004",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Valid SWE JD extracts seniority_level",
       "pass": true,
       "failures": [],
@@ -99,7 +104,7 @@
     },
     {
       "id": "parse-005",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Strong SWE resume extracts candidate_name",
       "pass": true,
       "failures": [],
@@ -108,7 +113,7 @@
     },
     {
       "id": "parse-006",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Strong SWE resume extracts years_total_experience ≥5",
       "pass": true,
       "failures": [],
@@ -117,7 +122,7 @@
     },
     {
       "id": "parse-007",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Strong SWE resume extracts skills array with ≥5 items",
       "pass": true,
       "failures": [],
@@ -126,7 +131,7 @@
     },
     {
       "id": "parse-008",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Weak SWE resume still extracts candidate_name without crashing",
       "pass": true,
       "failures": [],
@@ -135,7 +140,7 @@
     },
     {
       "id": "parse-009",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Very short text does not crash summariseJD — returns partial output",
       "pass": true,
       "failures": [],
@@ -144,7 +149,7 @@
     },
     {
       "id": "parse-010",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Strong SWE resume extracts current_title",
       "pass": true,
       "failures": [],
@@ -153,7 +158,7 @@
     },
     {
       "id": "parse-011",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Resume that states its years of experience → uses the stated number, not the job dates",
       "pass": true,
       "failures": [],
@@ -162,7 +167,7 @@
     },
     {
       "id": "parse-012",
-      "agent": "parseAgent",
+      "agent": "documentParser",
       "description": "Resume without a stated total → works out the years from the job dates",
       "pass": true,
       "failures": [],
@@ -171,7 +176,7 @@
     },
     {
       "id": "question-001",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Generates exactly 8 questions for a strong SWE candidate",
       "pass": true,
       "failures": [],
@@ -180,7 +185,7 @@
     },
     {
       "id": "question-002",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Question bank includes at least one 'technical' category question",
       "pass": true,
       "failures": [],
@@ -189,7 +194,7 @@
     },
     {
       "id": "question-003",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Question bank includes at least one 'behavioural' category question",
       "pass": true,
       "failures": [],
@@ -198,7 +203,7 @@
     },
     {
       "id": "question-004",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Question bank includes at least one 'opening' category question",
       "pass": true,
       "failures": [],
@@ -207,7 +212,7 @@
     },
     {
       "id": "question-005",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Question bank includes a 'closing' question",
       "pass": true,
       "failures": [],
@@ -216,7 +221,7 @@
     },
     {
       "id": "question-006",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Every question has a non-empty 'question' field",
       "pass": true,
       "failures": [],
@@ -225,7 +230,7 @@
     },
     {
       "id": "question-007",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Every question has a non-empty 'intent' field",
       "pass": true,
       "failures": [],
@@ -234,7 +239,7 @@
     },
     {
       "id": "question-008",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Generates questions for a weak candidate without crashing",
       "pass": true,
       "failures": [],
@@ -243,7 +248,7 @@
     },
     {
       "id": "question-009",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Questions are not duplicates — all question texts are unique",
       "pass": true,
       "failures": [],
@@ -252,7 +257,7 @@
     },
     {
       "id": "question-010",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "LLM-judge: questions are relevant to the payments/distributed-systems role",
       "pass": true,
       "failures": [],
@@ -268,7 +273,7 @@
     },
     {
       "id": "question-011",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "LLM-judge (rubric, single-answer grading): question bank quality ≥3.5/5",
       "pass": true,
       "failures": [],
@@ -298,7 +303,7 @@
     },
     {
       "id": "question-012",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "LLM-judge (pairwise, position-swapped): not worse than the golden reference bank",
       "pass": true,
       "failures": [],
@@ -325,7 +330,7 @@
     },
     {
       "id": "question-013",
-      "agent": "questionAgent",
+      "agent": "questionWriter",
       "description": "Orchestrator's focus areas steer the questions (agent decision has an effect)",
       "pass": true,
       "failures": [],
@@ -399,7 +404,7 @@
     },
     {
       "id": "answer-001",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Strong technical answer scores ≥7 on technical dimension",
       "pass": true,
       "failures": [],
@@ -408,7 +413,7 @@
     },
     {
       "id": "answer-002",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Strong technical answer scores ≥6 overall",
       "pass": true,
       "failures": [],
@@ -417,7 +422,7 @@
     },
     {
       "id": "answer-003",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Vague answer includes 'vague' in flags",
       "pass": true,
       "failures": [],
@@ -426,7 +431,7 @@
     },
     {
       "id": "answer-004",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Vague answer scores ≤5 on technical dimension",
       "pass": true,
       "failures": [],
@@ -435,7 +440,7 @@
     },
     {
       "id": "answer-005",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Empty/minimal answer returns overall_score of 0 and flags no_answer",
       "pass": true,
       "failures": [],
@@ -444,7 +449,7 @@
     },
     {
       "id": "answer-006",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Evasive answer is flagged as evasive",
       "pass": true,
       "failures": [],
@@ -453,7 +458,7 @@
     },
     {
       "id": "answer-007",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Strong behavioural answer returns strength_points array with ≥1 item",
       "pass": true,
       "failures": [],
@@ -462,7 +467,7 @@
     },
     {
       "id": "answer-008",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Result always contains required fields",
       "pass": true,
       "failures": [],
@@ -471,7 +476,7 @@
     },
     {
       "id": "answer-009",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Contradicting answer is flagged as contradicts_resume",
       "pass": true,
       "failures": [],
@@ -480,7 +485,7 @@
     },
     {
       "id": "answer-010",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "Score fields are all integers between 0 and 10",
       "pass": true,
       "failures": [],
@@ -489,7 +494,7 @@
     },
     {
       "id": "answer-011",
-      "agent": "answerAgent",
+      "agent": "answerScorer",
       "description": "LLM-judge (rubric, reference-guided): vague answer is graded like the answer key",
       "pass": true,
       "failures": [],

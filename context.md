@@ -26,7 +26,7 @@ Fixed steps are plain code; an agent loop is used only where the next step depen
 - **Interviewer agent** — `backend/agents/interviewAgent.js`. After code scores an answer it chooses exactly one of `request_followup` / `advance_to_next_question` / `conclude_interview_early`, plus optional `note_cumulative_concern`. `decisionGate.js` accepts one valid decision and rejects the rest. When advancing it can ask for new questions.
 - **Question agent** — `questionAgent.js` `adaptQuestionBank()`: `read_answer`, `update_questions`. Limits enforced in code.
 - **Report agent** — `reportAgent.js`: `read_full_answer`, `submit_report`. Must give a verdict on every recorded concern.
-- **Single model calls** (no decisions to make): `parseAgent`, `answerAgent`, planning, first question bank. Contracts in `contracts.js`; shared tool loop in `agentLoop.js`.
+- **Single model calls** (no decisions to make): `documentParser`, `questionWriter`, `answerScorer` (in `backend/steps/`) and planning. Contracts in `contracts.js`; shared tool loop in `agentLoop.js`.
 - **Context engineering** — `backend/agents/interviewMemory.js`: compact per-turn decisions, compaction after 6 turns, plan + concerns never dropped, pending follow-up tracked. Plus SDK session resume across turns (`sessions.agent_session_id`).
 - **Prompts** — `backend/prompts/`: Markdown templates per agent; `system.md` (role, rules, output format, and how to decide for agents with tools) + `*.user.md` templates with `{{placeholders}}` filled by `render()`.
 - **Least privilege** — `backend/agentClient.js`: `tools: []`, `settingSources: []`, `strictMcpConfig`, per-phase `allowedTools`, deny-by-default `canUseTool`, timeout + retry, safe fallbacks.

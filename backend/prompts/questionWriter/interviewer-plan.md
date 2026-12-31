@@ -1,5 +1,5 @@
 <!--
-questionAgent · optional block inserted as {{interviewer_plan}}
+questionWriter · optional block inserted as {{interviewer_plan}}
 The interview plan chosen at setup by planInterview().
 Variables: {{focus_areas}} {{strategy}}
 -->

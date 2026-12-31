@@ -39,8 +39,7 @@ if (PROVIDER !== "claude-sdk") {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── Claude Agent SDK: single-turn text generation ─────────────────────────────
-// Sub-agents (parseAgent, questionAgent, answerAgent, reportAgent) need simple
-// one-shot LLM calls — no agentic loop required.
+// Simple one-shot LLM calls — no agentic loop required.
 // query() with maxTurns:1 and allowedTools:[] is a plain text call that
 // authenticates through the same CLAUDE_CODE_OAUTH_TOKEN OAuth flow.
 
@@ -83,7 +82,7 @@ async function claudeAgentChat(messages) {
 }
 
 // ── chat() ─────────────────────────────────────────────────────────────────────
-// Used by all sub-agents (parseAgent, questionAgent, answerAgent, reportAgent).
+// Used by documentParser, questionWriter, answerScorer and reportAgent.
 // Routes to Claude Agent SDK (default) or OpenAI-compat client.
 
 export async function chat(messages, opts = {}, retries = 4) {

@@ -6,11 +6,12 @@ Run at 2026-12-31T05:47:01.719Z · 95 cases · LLM judge on · filter: all
 
 **95/95 passed (100%)**
 
-| Agent | Passed | Pass rate |
+| Part | Passed | Pass rate |
 |---|---|---|
-| parseAgent | 12/12 | 100% |
-| questionAgent | 16/16 | 100% |
-| answerAgent | 11/11 | 100% |
+| documentParser | 12/12 | 100% |
+| questionWriter | 13/13 | 100% |
+| questionAgent | 3/3 | 100% |
+| answerScorer | 11/11 | 100% |
 | reportAgent | 13/13 | 100% |
 | orchestrator | 19/19 | 100% |
 | interviewMemory | 1/1 | 100% |

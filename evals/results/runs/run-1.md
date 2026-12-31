@@ -1,19 +1,19 @@
 # InterviewIQ — Agent Scorecard (run-1)
 
-Each agent is scored 0–100 on 3 role/resume pairs against an answer key.
+Each one is scored 0–100 on 3 role/resume pairs against an answer key.
 The sample is small, so treat a score as an indicator, not proof. LLM output varies, so scores move a little between runs.
 
-| Agent | Score | Target | Verdict | Senior Payments Engineer · strong match | AI Engineer role · .NET developer (skills mismatch) | Junior Data Analyst · recent graduate |
+| Part | Score | Target | Verdict | Senior Payments Engineer · strong match | AI Engineer role · .NET developer (skills mismatch) | Junior Data Analyst · recent graduate |
 |---|---|---|---|---|---|---|
-| Parse agent | **99/100** | 90 | ✅ Strong | 100 | 99 | 98 |
-| Question agent | **98/100** | 95 | ✅ Strong | 98 | 98 | 98 |
-| Answer agent | **97/100** | 95 | ✅ Strong | 96 | 100 | 96 |
+| Document parsing | **99/100** | 90 | ✅ Strong | 100 | 99 | 98 |
+| Question writing | **98/100** | 95 | ✅ Strong | 98 | 98 | 98 |
+| Answer scoring | **97/100** | 95 | ✅ Strong | 96 | 100 | 96 |
 
 Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Needs improvement** = below target.
 
-## Is each agent good, and why?
+## Is each one good, and why?
 
-### Parse agent: Strong (99/100)
+### Document parsing: Strong (99/100)
 
 - 34 of 36 checks got full marks
 - Full marks in every role: JD: role title, JD: seniority, JD: years required, JD required skills: found, JD required skills: stated in document, JD: nice-to-have kept separate, Resume: name, Resume: current title, Resume: years, Resume skills: found, Resume: education
@@ -21,7 +21,7 @@ Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Ne
   - AI Engineer role — Resume skills: stated in document (87%): not stated (inferred or invented): Database Optimization, CI/CD Pipeline Setup
   - Junior Data Analyst — Resume skills: stated in document (77%): not stated (inferred or invented): Data Cleaning, Pivot Tables, Data Analysis
 
-### Question agent: Strong (98/100)
+### Question writing: Strong (98/100)
 
 - 27 of 30 checks got full marks
 - Full marks in every role: 8 questions, Category mix, No duplicates, Key topics covered, Uses the candidate's background, Judge: relevance, Judge: personalisation, Judge: difficulty_fit, Judge: coverage
@@ -30,7 +30,7 @@ Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Ne
   - AI Engineer role — Judge: clarity (75%): 4/5 — All eight questions are single-focus prompts. Q6 is slightly compound ('what did you measure, find, change') but flows naturally as one behavioural question. Otherwise all crisp.
   - Junior Data Analyst — Judge: clarity (75%): 4/5 — Each question is a single focused prompt. Q5 lists three sub-items but they are clearly enumerated and form one coherent question. All are answerable without ambiguity.
 
-### Answer agent: Strong (97/100)
+### Answer scoring: Strong (97/100)
 
 - 18 of 18 scores were within ±1 of the reference score
 - 16 of 18 answers got the right flags
@@ -39,10 +39,21 @@ Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Ne
   - Senior Payments Engineer — A3 (weak): flags (0%): vague, evasive, no_examples, overconfident
   - Junior Data Analyst — A8 (weak): flags (0%): inaccurate, overconfident
 
+## Report agent and orchestrator — behaviour tests
+
+These two make judgement calls that have no single correct answer, so they are tested for correct behaviour
+(evals/runner.js) instead of a 0–100 score. A pass means "behaved as required", not "100% accurate".
+
+| Agent | Tests passed | LLM judge | Failures |
+|---|---|---|---|
+| Report agent | 13/13 | 5/5 (evidence 5, calibration 5, balance 5, usefulness 5) | none |
+| Orchestrator | 19/19 | 5/5 (targets_gap 5, specificity 5, neutrality 5) | none |
+
+Run at 2026-12-31T05:47:01.719Z · full details in report.md
 
 # Full evidence
 
-## Parse agent — 99/100
+## Document parsing — 99/100
 
 Average of 12 checks per scenario: extracted fields compared with the answer key, including skills missed and skills the document does not state.
 Run at 2026-12-31T04:55:46.581Z
@@ -98,7 +109,7 @@ Run at 2026-12-31T04:55:46.581Z
 | Resume skills: stated in document | 77% | only skills the document states | not stated (inferred or invented): Data Cleaning, Pivot Tables, Data Analysis |
 | Resume: education | 100% | economics | BSc Economics, University of Leeds (2025) |
 
-## Question agent — 98/100
+## Question writing — 98/100
 
 50% rules (count, mix, duplicates, topics covered, use of background) + 50% LLM judge on a 1–5 rubric.
 Run at 2026-12-31T05:03:03.350Z
@@ -154,7 +165,7 @@ Rules 100% · judge 95%
 | Judge: coverage | 100% | 5/5 | 5/5 — Clear opening (Q1,Q2), technical (Q3,Q4,Q5), behavioural (Q6), scenario (Q7), closing (Q8). No near-duplicates; all categories represented with 8 questions. |
 | Judge: clarity | 75% | 5/5 | 4/5 — Each question is a single focused prompt. Q5 lists three sub-items but they are clearly enumerated and form one coherent question. All are answerable without ambiguity. |
 
-## Answer agent — 97/100
+## Answer scoring — 97/100
 
 50% scores within ±1 of the reference score + 25% correct flags + 25% same order as the reference.
 Run at 2026-12-31T05:02:22.406Z · reference scores by: Claude (AI draft, not yet reviewed by a person)

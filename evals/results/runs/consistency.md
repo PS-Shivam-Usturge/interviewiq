@@ -3,27 +3,27 @@
 The full scorecard was run 3 separate times with the same agents, prompts and test cases. All 3 runs are shown.
 Small changes between runs are normal for an LLM, so the question is how small they are.
 
-| Agent | Run 1 | Run 2 | Run 3 | Average | Largest difference | Target | Target met |
+| Part | Run 1 | Run 2 | Run 3 | Average | Largest difference | Target | Target met |
 |---|---|---|---|---|---|---|---|
-| Parse agent | 99 | 99 | 99 | **99** | 0 | 90 | 3 of 3 runs |
-| Question agent | 98 | 99 | 99 | **99** | 1 | 95 | 3 of 3 runs |
-| Answer agent | 97 | 95 | 97 | **96** | 2 | 95 | 3 of 3 runs |
+| Document parsing | 99 | 99 | 99 | **99** | 0 | 90 | 3 of 3 runs |
+| Question writing | 98 | 99 | 99 | **99** | 1 | 95 | 3 of 3 runs |
+| Answer scoring | 97 | 95 | 97 | **96** | 2 | 95 | 3 of 3 runs |
 
 ## Score per role
 
-| Agent | Role | Run 1 | Run 2 | Run 3 |
+| Part | Role | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|---|
-| Parse agent | Senior Payments Engineer · strong match | 100 | 100 | 100 |
-| Parse agent | AI Engineer role · .NET developer (skills mismatch) | 99 | 99 | 99 |
-| Parse agent | Junior Data Analyst · recent graduate | 98 | 98 | 98 |
-| Question agent | Senior Payments Engineer · strong match | 98 | 100 | 98 |
-| Question agent | AI Engineer role · .NET developer (skills mismatch) | 98 | 100 | 98 |
-| Question agent | Junior Data Analyst · recent graduate | 98 | 98 | 100 |
-| Answer agent | Senior Payments Engineer · strong match | 96 | 96 | 96 |
-| Answer agent | AI Engineer role · .NET developer (skills mismatch) | 100 | 96 | 100 |
-| Answer agent | Junior Data Analyst · recent graduate | 96 | 92 | 96 |
+| Document parsing | Senior Payments Engineer · strong match | 100 | 100 | 100 |
+| Document parsing | AI Engineer role · .NET developer (skills mismatch) | 99 | 99 | 99 |
+| Document parsing | Junior Data Analyst · recent graduate | 98 | 98 | 98 |
+| Question writing | Senior Payments Engineer · strong match | 98 | 100 | 98 |
+| Question writing | AI Engineer role · .NET developer (skills mismatch) | 98 | 100 | 98 |
+| Question writing | Junior Data Analyst · recent graduate | 98 | 98 | 100 |
+| Answer scoring | Senior Payments Engineer · strong match | 96 | 96 | 96 |
+| Answer scoring | AI Engineer role · .NET developer (skills mismatch) | 100 | 96 | 100 |
+| Answer scoring | Junior Data Analyst · recent graduate | 96 | 92 | 96 |
 
-## Answer agent: does the same answer get the same score?
+## Answer scoring: does the same answer get the same score?
 
 - 18 of 18 answers got exactly the same score in all 3 runs
 - 18 of 18 stayed within 1 point across the runs

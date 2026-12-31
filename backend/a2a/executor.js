@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { Role, TaskState } from "@a2a-js/sdk";
 import { AgentEvent } from "@a2a-js/sdk/server";
-import { summariseJD, summariseResume } from "../agents/parseAgent.js";
+import { summariseJD, summariseResume } from "../steps/documentParser.js";
 import { startSession, submitAnswer, getSessionState, getOrGenerateReport } from "../agents/sessionManager.js";
 import { getTrace } from "../db/sessionStore.js";
 import logger from "../logger.js";

@@ -1,8 +1,9 @@
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { summariseJD, summariseResume } from "./parseAgent.js";
-import { generateQuestionBank, adaptQuestionBank, adaptableQuestions } from "./questionAgent.js";
-import { analyseAnswer } from "./answerAgent.js";
+import { summariseJD, summariseResume } from "../steps/documentParser.js";
+import { generateQuestionBank } from "../steps/questionWriter.js";
+import { adaptQuestionBank, adaptableQuestions } from "./questionAgent.js";
+import { analyseAnswer } from "../steps/answerScorer.js";
 import { generateReport } from "./reportAgent.js";
 import { runAgentLoop, toolResult, toolError } from "./agentLoop.js";
 import { createDecisionGate, allowedActions } from "./decisionGate.js";
@@ -11,7 +12,7 @@ import { checkContract } from "./contracts.js";
 import { getAnswers } from "../db/sessionStore.js";
 import { safeJsonParse } from "../llm.js";
 import { sanitizeInput } from "../utils/sanitize.js";
-import { agentQuery, AGENT_CONFIG } from "../agentClient.js";
+import { askModel, AGENT_CONFIG } from "../agentClient.js";
 import { prompt, render } from "../prompts/index.js";
 import logger from "../logger.js";
 
@@ -44,7 +45,7 @@ const hasResume = (s) => !!(s && (s.skills?.length || s.current_title));
  */
 export async function planInterview({ jdSummary, resumeSummary, difficulty }) {
   try {
-    const content = await agentQuery(
+    const content = await askModel(
       render("orchestrator/plan.user", {
         difficulty:   difficulty || "mid",
         role_json:    sanitizeInput(JSON.stringify(jdSummary), 3000),

@@ -8,7 +8,7 @@ const log = logger.child({ component: "AgentClient" });
 // ── Runtime configuration (all optional, see .env.example) ────────────────────
 export const AGENT_CONFIG = {
   timeoutMs:      Number(process.env.AGENT_TIMEOUT_MS       || 180_000), // per query() attempt
-  // Orchestrator phases whose tools run whole sub-agents (setup → question bank, report → report writer)
+  // The report agent, which may read several answers before writing
   longTimeoutMs:  Number(process.env.AGENT_LONG_TIMEOUT_MS  || 360_000),
   // Question adaptation happens while the candidate waits, so it gets a short limit
   adaptTimeoutMs: Number(process.env.AGENT_ADAPT_TIMEOUT_MS || 90_000),
@@ -16,8 +16,8 @@ export const AGENT_CONFIG = {
   model:     process.env.AGENT_MODEL || undefined,            // undefined = CLI default model
   // Thinking effort per role (low | medium | high). Lower = faster replies for the candidate.
   effort: {
-    extraction:   process.env.SUBAGENT_EFFORT     || "low",    // parseAgent, answerAgent, eval judge
-    generation:   process.env.GENERATION_EFFORT   || "medium", // questionAgent, reportAgent
+    extraction:   process.env.SUBAGENT_EFFORT     || "low",    // documentParser, answerScorer, eval judge
+    generation:   process.env.GENERATION_EFFORT   || "medium", // questionWriter, reportAgent
     orchestrator: process.env.ORCHESTRATOR_EFFORT || "medium", // lead interviewer decisions
     adaptation:   process.env.ADAPTATION_EFFORT   || "low",    // questionAgent adapting questions mid-interview
   },
@@ -108,10 +108,10 @@ export async function runQuery({ prompt, options, label = "query", onMessage, sh
 }
 
 /**
- * Single-turn text generation used by the sub-agents (parse, question, answer, report)
- * and the eval judge: one response, no tools, no agentic loop.
+ * One model call: one response, no tools, no loop. Used for planning, document parsing,
+ * answer scoring, the first question bank and the eval judge.
  */
-export async function agentQuery(prompt, { label = "subagent", systemPrompt, effort = AGENT_CONFIG.effort.extraction } = {}) {
+export async function askModel(prompt, { label = "model-call", systemPrompt, effort = AGENT_CONFIG.effort.extraction } = {}) {
   let response = "";
 
   await runQuery({

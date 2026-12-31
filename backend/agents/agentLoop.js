@@ -10,7 +10,7 @@ const log = logger.child({ component: "AgentLoop" });
 // of the given tools to call, sees each result, and continues until it is done.
 //
 // Steps with a fixed order (setup, scoring, report trigger) do NOT use this — they are
-// plain code calling agentQuery(), because there is nothing for a model to decide.
+// plain code calling askModel(), because there is nothing for a model to decide.
 
 const toolId = (server, name) => `mcp__${server}__${name}`;
 

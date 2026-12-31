@@ -9,7 +9,7 @@
 //   node evals/scorecard/run.js --report-only    re-render scorecard.md (no model calls)
 //   node evals/scorecard/run.js --sheet          write SCORING_SHEET.md (no model calls)
 //
-// The answer agent is skipped until reference-scores.json is filled in, so the reference
+// The answer scorer is skipped until reference-scores.json is filled in, so the reference
 // scores are always given without seeing the agent's.
 // Artifacts: evals/results/scorecard.json + evals/results/scorecard.md
 
@@ -22,10 +22,10 @@ try { process.loadEnvFile?.(path.join(__dirname, "../../backend/.env")); } catch
 process.env.LOG_LEVEL ??= "warn";
 
 const { default: scenarios }           = await import("./scenarios.js");
-const { summariseJD, summariseResume } = await import("../../backend/agents/parseAgent.js");
-const { generateQuestionBank }         = await import("../../backend/agents/questionAgent.js");
-const { analyseAnswer }                = await import("../../backend/agents/answerAgent.js");
-const { judgeRubric }                  = await import("../judge/evalAgent.js");
+const { summariseJD, summariseResume } = await import("../../backend/steps/documentParser.js");
+const { generateQuestionBank }         = await import("../../backend/steps/questionWriter.js");
+const { analyseAnswer }                = await import("../../backend/steps/answerScorer.js");
+const { judgeRubric }                  = await import("../judge/llmJudge.js");
 
 // Agreed before a run, so they are goals and not a description of the result.
 // question and answer were 80 at first and were raised to 95 after review (answer via 90).
@@ -92,7 +92,7 @@ async function guarded(sc, fn) {
   catch (err) { return { id: sc.id, title: sc.title, score: 0, checks: [check("agent call", 0, "a result", `error: ${err.message}`)] }; }
 }
 
-// ── Parse agent: extracted fields vs answer key ──────────────────────────────
+// ── Document parsing: extracted fields vs answer key ──────────────────────────────
 
 function skillChecks(label, groups, extracted, source) {
   const missed   = groups.filter(g => !extracted.some(s => hasAny(s, g))).map(g => g[0]);
@@ -124,7 +124,7 @@ async function scoreParse(sc) {
   return { id: sc.id, title: sc.title, score: pct(mean(checks.map(c => c.score))), checks };
 }
 
-// ── Question agent: 50% rules + 50% LLM judge ────────────────────────────────
+// ── Question writing: 50% rules + 50% LLM judge ────────────────────────────────
 
 const MIX = { opening: 2, technical: 3, behavioural: 1, scenario: 1, closing: 1 };
 
@@ -156,7 +156,7 @@ async function scoreQuestion(sc) {
   return { id: sc.id, title: sc.title, score: pct((ruleScore + judgeScore) / 2), rules: pct(ruleScore), judge: pct(judgeScore), checks, questions: texts };
 }
 
-// ── Answer agent: scores vs reference scores ─────────────────────────────────────
+// ── Answer scoring: scores vs reference scores ─────────────────────────────────────
 // 50% within ±1 of the reference score, 25% right flags, 25% right order
 // (for each question, every pair the reference ranks apart must be ranked the same way).
 
@@ -204,7 +204,7 @@ if (wanted("question")) runs.push(run("question", scoreQuestion));
 if (wanted("answer")) {
   if (missing.length) {
     delete agents.answer;
-    console.log(`Answer agent skipped: reference-scores.json still needs a 0-10 score for ${missing.join(", ")}`);
+    console.log(`Answer scoring skipped: reference-scores.json still needs a 0-10 score for ${missing.join(", ")}`);
   } else {
     runs.push(run("answer", (sc) => scoreAnswer(sc, reference.scores)).then(() => { agents.answer.scoredBy = reference.scoredBy || "not stated"; }));
   }
@@ -266,7 +266,7 @@ Run at ${r.runAt} · full details in report.md
 
 function renderReport(all) {
   const cell = (v) => String(v ?? "—").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
-  const label = { parse: "Parse agent", question: "Question agent", answer: "Answer agent" };
+  const label = { parse: "Document parsing", question: "Question writing", answer: "Answer scoring" };
   const how = {
     parse:    "Average of 12 checks per scenario: extracted fields compared with the answer key, including skills missed and skills the document does not state.",
     question: "50% rules (count, mix, duplicates, topics covered, use of background) + 50% LLM judge on a 1–5 rubric.",
@@ -275,10 +275,10 @@ function renderReport(all) {
   const names = Object.keys(TARGETS);
   return `# InterviewIQ — Agent Scorecard${runLabel ? ` (${runLabel})` : ""}
 
-Each agent is scored 0–100 on ${scenarios.length} role/resume pairs against an answer key.
+Each one is scored 0–100 on ${scenarios.length} role/resume pairs against an answer key.
 The sample is small, so treat a score as an indicator, not proof. LLM output varies, so scores move a little between runs.
 
-| Agent | Score | Target | Verdict | ${scenarios.map(s => s.title).join(" | ")} |
+| Part | Score | Target | Verdict | ${scenarios.map(s => s.title).join(" | ")} |
 |---|---|---|---|${scenarios.map(() => "---").join("|")}|
 ${names.map(n => all[n]
     ? `| ${label[n]} | **${all[n].score}/100** | ${all[n].target} | ${all[n].ok ? "✅" : "❌"} ${verdict(all[n])} | ${all[n].scenarios.map(s => s.score).join(" | ")} |`
@@ -286,7 +286,7 @@ ${names.map(n => all[n]
 
 Verdict: **Strong** = target met and 90 or more · **Good** = target met · **Needs improvement** = below target.
 
-## Is each agent good, and why?
+## Is each one good, and why?
 
 ${names.filter(n => all[n]).map(n => `### ${label[n]}: ${verdict(all[n])} (${all[n].score}/100)
 

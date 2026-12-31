@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RUNS_DIR  = path.join(__dirname, "../results/runs");
 const LABELS    = ["run-1", "run-2", "run-3"];
-const NAMES     = { parse: "Parse agent", question: "Question agent", answer: "Answer agent" };
+const NAMES     = { parse: "Document parsing", question: "Question writing", answer: "Answer scoring" };
 
 // Exit 0 = targets met, 1 = a target missed. Both are valid results; anything else is a crash.
 const runOnce = (label) => new Promise((resolve, reject) => {
@@ -60,17 +60,17 @@ fs.writeFileSync(path.join(RUNS_DIR, "consistency.md"), `# InterviewIQ — Consi
 The full scorecard was run 3 separate times with the same agents, prompts and test cases. All 3 runs are shown.
 Small changes between runs are normal for an LLM, so the question is how small they are.
 
-| Agent | Run 1 | Run 2 | Run 3 | Average | Largest difference | Target | Target met |
+| Part | Run 1 | Run 2 | Run 3 | Average | Largest difference | Target | Target met |
 |---|---|---|---|---|---|---|---|
 ${overall.join("\n")}
 
 ## Score per role
 
-| Agent | Role | Run 1 | Run 2 | Run 3 |
+| Part | Role | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|---|
 ${perRole.join("\n")}
 
-## Answer agent: does the same answer get the same score?
+## Answer scoring: does the same answer get the same score?
 
 - ${same} of ${answers.length} answers got exactly the same score in all 3 runs
 - ${close} of ${answers.length} stayed within 1 point across the runs

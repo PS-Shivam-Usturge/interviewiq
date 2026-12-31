@@ -3,7 +3,7 @@ import multer from "multer";
 import path from "path";
 import { fileURLToPath } from "url";
 import { extractText, cleanupFile } from "../agents/parser.js";
-import { summariseJD, summariseResume } from "../agents/parseAgent.js";
+import { summariseJD, summariseResume } from "../steps/documentParser.js";
 import logger from "../logger.js";
 
 const log = logger.child({ component: "ParseRoute" });

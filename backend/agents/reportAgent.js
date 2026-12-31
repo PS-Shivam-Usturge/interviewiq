@@ -1,6 +1,6 @@
 import { tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { agentQuery, AGENT_CONFIG } from "../agentClient.js";
+import { askModel, AGENT_CONFIG } from "../agentClient.js";
 import { safeJsonParse } from "../llm.js";
 import { getSession, getAnswers } from "../db/sessionStore.js";
 import db from "../db/database.js";
@@ -231,7 +231,7 @@ export async function writeReport({ jdSummary: jdS, resumeSummary: resumeS, answ
   // Safe failure mode: one plain model call without tools, so HR still gets a report
   if (!outcome.report) {
     log.warn("Report agent submitted no report — writing it with a single call");
-    const content = await agentQuery(`${userPrompt}\n\n${prompt("reportAgent/json-only")}`, {
+    const content = await askModel(`${userPrompt}\n\n${prompt("reportAgent/json-only")}`, {
       label: "reportAgent.fallback", systemPrompt: prompt("reportAgent/system"), effort: AGENT_CONFIG.effort.generation,
     });
     const { concern_review, ...report } = safeJsonParse(content, "eligibility report");

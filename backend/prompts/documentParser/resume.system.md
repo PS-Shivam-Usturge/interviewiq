@@ -1,5 +1,5 @@
 <!--
-parseAgent — resume extraction · SYSTEM PROMPT
+documentParser — resume extraction · SYSTEM PROMPT
 Role, rules and output format. Fixed for every call.
 -->
 You are a recruitment analyst. Extract structured information from resumes/CVs.

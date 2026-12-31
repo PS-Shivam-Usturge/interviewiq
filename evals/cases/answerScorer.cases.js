@@ -15,7 +15,7 @@ export default [
   {
     id: "answer-001",
     description: "Strong technical answer scores ≥7 on technical dimension",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -28,7 +28,7 @@ export default [
   {
     id: "answer-002",
     description: "Strong technical answer scores ≥6 overall",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -41,7 +41,7 @@ export default [
   {
     id: "answer-003",
     description: "Vague answer includes 'vague' in flags",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -54,7 +54,7 @@ export default [
   {
     id: "answer-004",
     description: "Vague answer scores ≤5 on technical dimension",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -67,7 +67,7 @@ export default [
   {
     id: "answer-005",
     description: "Empty/minimal answer returns overall_score of 0 and flags no_answer",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "Tell me about yourself.",
@@ -83,7 +83,7 @@ export default [
   {
     id: "answer-006",
     description: "Evasive answer is flagged as evasive",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -96,7 +96,7 @@ export default [
   {
     id: "answer-007",
     description: "Strong behavioural answer returns strength_points array with ≥1 item",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "Tell me about a time you handled a production incident involving a junior engineer's mistake.",
@@ -109,7 +109,7 @@ export default [
   {
     id: "answer-008",
     description: "Result always contains required fields",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -129,7 +129,7 @@ export default [
   {
     id: "answer-009",
     description: "Contradicting answer is flagged as contradicts_resume",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "Walk me through your career so far.",
@@ -148,7 +148,7 @@ export default [
   {
     id: "answer-010",
     description: "Score fields are all integers between 0 and 10",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",
@@ -166,7 +166,7 @@ export default [
   {
     id: "answer-011",
     description: "LLM-judge (rubric, reference-guided): vague answer is graded like the answer key",
-    agent: "answerAgent",
+    agent: "answerScorer",
     fn: "analyseAnswer",
     input: {
       question: "How have you ensured idempotency in a distributed payment system?",

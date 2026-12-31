@@ -7,17 +7,22 @@
     "passRate": 1
   },
   "byAgent": {
-    "parseAgent": {
+    "documentParser": {
       "total": 12,
       "passed": 12,
       "passRate": 1
     },
-    "questionAgent": {
-      "total": 16,
-      "passed": 16,
+    "questionWriter": {
+      "total": 13,
+      "passed": 13,
       "passRate": 1
     },
-    "answerAgent": {
+    "questionAgent": {
+      "total": 3,
+      "passed": 3,
+      "passRate": 1
+    },
+    "answerScorer": {
       "total": 11,
       "passed": 11,
       "passRate": 1

@@ -4,7 +4,7 @@
 //
 // Three different role/resume pairs. Each has a hand-checkable answer key:
 //   - skill groups are lists of accepted spellings; one match counts as found
-//   - `profile` is the key's own summary. It feeds the question and answer agents,
+//   - `profile` is the key's own summary. It feeds the question writer and answer scorer,
 //     so a parsing mistake never lowers another agent's score.
 
 import fs from "fs";
